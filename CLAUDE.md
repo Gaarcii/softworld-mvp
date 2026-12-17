@@ -64,7 +64,8 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 
 ### Backend
 - Dependencias ya incluidas: Web MVC, Data JPA, Flyway (+ `flyway-database-postgresql`), Security, Validation y Actuator. Base de datos objetivo: **PostgreSQL**.
-- `application.properties` solo define el nombre de la app: **no hay datasource configurado**, así que `bootRun` y el test `contextLoads` (`@SpringBootTest`) fallarán hasta que se configure la conexión a PostgreSQL (p. ej. vía variables de entorno / `.env`, que está ignorado en git salvo `.env.example`). Los datos de Docker van en `docker-data/` o `postgres-data/` (ignorados).
+- `application.properties` importa el `.env` de la raíz (`spring.config.import`) y construye el datasource con `POSTGRES_*`: `bootRun` necesita el `.env` y `docker compose up -d` (PostgreSQL en el puerto 5433 por defecto).
+- Los tests **no** usan el `.env`: `TestcontainersConfiguration` (en `src/test`) levanta `postgres:17-alpine` con `@ServiceConnection`, que tiene prioridad sobre `spring.datasource.*`. Todo test de integración (`@SpringBootTest`, `@DataJpaTest`…) debe hacer `@Import(TestcontainersConfiguration.class)`. Requisito: Docker en marcha. La imagen debe coincidir con la de `docker-compose.yml` (ADR-004).
 - El esquema se gestiona con migraciones Flyway en `src/main/resources/db/migration` (`V<n>__descripcion.sql`); no uses `ddl-auto` para crear tablas.
 - Spring Security está en el classpath: por defecto todos los endpoints exigen autenticación hasta que se defina un `SecurityFilterChain`.
 
@@ -78,6 +79,5 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 
 - `.gitattributes` fuerza `eol=lf` en `backend/gradlew` y `crlf` en `*.bat`; mantén esos finales de línea (el equipo mezcla Windows y WSL).
 - `.claude/settings.local.json` es personal y está ignorado; la configuración compartida de Claude va en `.claude/settings.json`.
-- Flujo de trabajo (ramas, commits, PR, DoD): ver `CONTRIBUTING.md`. Usa siempre el formato de rama y commit con ID.
 - Flujo de trabajo (ramas, commits, PR, DoD): ver `CONTRIBUTING.md`. Usa siempre el formato de rama y commit con ID (`HU-xx`, `REQ-xx`…).
 - Si un cambio toca la API, actualiza `docs/api/contrato-api.md` en el mismo cambio.
