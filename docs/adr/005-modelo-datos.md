@@ -76,8 +76,18 @@ Los permisos de cada rol son la matriz del contrato (§4.3) y viven en el códig
 - Línea: cantidad entre 1 y 9.999 y sin producto repetido en el mismo pedido (§7.5, reglas 2 y 3).
 - Una reserva por línea, con `UNIQUE` sobre la línea (D-03). Su producto y su cantidad son los de la línea.
 - `pedido.motivo` de 5 a 200 caracteres, obligatorio solo si el estado es `RECHAZADO` (§7.7).
-- Historial (`transicion`) con `estado_anterior` nulo en la creación y `correlation_id` (§5).
+- Historial (`transicion`) con `estado_anterior` nulo en la creación y `correlation_id` (§5). Solo admite las
+  transiciones de §6.1 (`nulo → PENDIENTE_RESERVA` y `PENDIENTE_RESERVA → CONFIRMADO | RECHAZADO`): un error del
+  código no puede registrar un cambio desde un estado final (riesgo «Manipulación de pedido», doc. cliente UT4 §9).
 - Fechas en `timestamptz` (§3, UTC).
+
+**Reglas que no están en la base de datos**, a propósito:
+- El máximo de 50 líneas (supuesto S-37): lo valida la API, porque el supuesto puede cambiar con el piloto.
+- Que las reservas cambien de estado con su pedido: lo garantiza la transacción del servicio (lo prueba HU-02).
+  En la base de datos exigiría un trigger que mira dos tablas.
+- Que el historial no se modifique: el contrato lo exige «por la API», que no tiene operaciones para ello.
+- Índices de búsqueda: con el volumen del prototipo (180 pedidos) no aportan nada medible. Si una medida de REQ-01 o
+  REQ-08 lo pide, se añaden con una migración nueva.
 
 **No se guarda:** `disponible` (se calcula), `clienteNombre` (lo da el servicio de `clientes`, ADR-001), el estado de
 sincronización (solo en la PWA, D-02) ni precios o importes (§3).
