@@ -1,0 +1,109 @@
+package com.softworld.backend.compartido.error;
+
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import com.softworld.backend.compartido.web.FiltroCorrelacion;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+/**
+ * Convierte las excepciones de los controladores en respuestas Problem Details, RFC 9457 (D-08, contrato §8).
+ *
+ * <p>Todas llevan {@code codigo} y {@code correlationId}. Spring elige siempre el método con la excepción más concreta,
+ * así que {@link #errorInesperado} solo recibe las que no atiende ningún otro.
+ *
+ * <p>Los errores que saltan en los filtros de Spring Security no pasan por aquí: ocurren antes del controlador.
+ */
+@RestControllerAdvice
+public class ManejadorErrores {
+
+	private static final Logger log = LoggerFactory.getLogger(ManejadorErrores.class);
+
+	/** Errores previstos en el contrato que lanza cualquier módulo. */
+	@ExceptionHandler
+	ProblemDetail errorDeNegocio(ErrorDeNegocio e, HttpServletRequest request) {
+		ProblemDetail problema = crearProblema(e.getCodigo(), e.getMessage(), request);
+
+		for (Map.Entry<String, Object> dato : e.getDatosExtra().entrySet()) {
+			problema.setProperty(dato.getKey(), dato.getValue());
+		}
+		return problema;
+	}
+
+	/** El cuerpo se ha leído bien, pero algún campo no cumple las validaciones. */
+	@ExceptionHandler
+	ProblemDetail datosNoValidos(MethodArgumentNotValidException e, HttpServletRequest request) {
+		List<CampoNoValido> errores = new ArrayList<>();
+		for (FieldError error : e.getFieldErrors()) {
+			errores.add(new CampoNoValido(error.getField(), error.getDefaultMessage()));
+		}
+
+		ProblemDetail problema = crearProblema(CodigoError.DATOS_NO_VALIDOS,
+				"Revisa los campos marcados y vuelve a intentarlo.", request);
+		problema.setProperty("errores", errores);
+		return problema;
+	}
+
+	/** El cuerpo no se puede leer, por ejemplo un JSON mal escrito: no se sabe qué campo falla. */
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	ProblemDetail cuerpoIlegible(HttpServletRequest request) {
+		return crearProblema(CodigoError.DATOS_NO_VALIDOS,
+				"No hemos podido leer los datos enviados. Revísalos y vuelve a intentarlo.", request);
+	}
+
+	/** Un parámetro de la URL es de otro tipo, está fuera de rango o falta. */
+	@ExceptionHandler({ MethodArgumentTypeMismatchException.class, HandlerMethodValidationException.class,
+			MissingServletRequestParameterException.class })
+	ProblemDetail parametroNoValido(HttpServletRequest request) {
+		return crearProblema(CodigoError.PARAMETRO_NO_VALIDO,
+				"Revisa los datos de la búsqueda y vuelve a intentarlo.", request);
+	}
+
+	@ExceptionHandler(NoResourceFoundException.class)
+	ProblemDetail rutaNoEncontrada(HttpServletRequest request) {
+		return crearProblema(CodigoError.RECURSO_NO_ENCONTRADO, "La dirección solicitada no existe.", request);
+	}
+
+	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+	ProblemDetail metodoNoPermitido(HttpServletRequest request) {
+		return crearProblema(CodigoError.METODO_NO_PERMITIDO,
+				"Esta operación no está disponible en esta dirección.", request);
+	}
+
+	/** Fallos no previstos: el detalle queda en el log y nunca sale en la respuesta. */
+	@ExceptionHandler
+	ProblemDetail errorInesperado(Exception e, HttpServletRequest request) {
+		log.error("Error no previsto", e);
+		return crearProblema(CodigoError.ERROR_INTERNO, "Ha ocurrido un error. Inténtalo de nuevo en unos minutos.",
+				request);
+	}
+
+	private ProblemDetail crearProblema(CodigoError codigo, String mensaje, HttpServletRequest request) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(codigo.getEstado(), mensaje);
+		problema.setTitle(codigo.getTitulo());
+		problema.setType(codigo.getTipo());
+		problema.setInstance(URI.create(request.getRequestURI()));
+		problema.setProperty("codigo", codigo.name());
+		problema.setProperty("correlationId", MDC.get(FiltroCorrelacion.MDC_CORRELATION_ID));
+		return problema;
+	}
+
+}
