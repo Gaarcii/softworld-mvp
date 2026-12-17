@@ -55,6 +55,8 @@ git switch -c feat/HU-01-crear-pedido
    cd frontend && npm test            # si tocaste frontend
    ```
 2. Abre el PR contra `main` y rellena la plantilla. Título = ID + descripción.
+   El CI (GitHub Actions, `.github/workflows/backend.yml`) vuelve a ejecutar `./gradlew build` en una máquina limpia.
+   Si falla, el PR no se fusiona: los informes de tests están en el artefacto `informes-tests-backend` de la ejecución.
 3. Revisión:
    - **Riesgo alto** (pedidos, reservas, stock, seguridad, migraciones de BD, contrato de la API):
      revisa alguien distinto del autor antes de fusionar. Del 19 de diciembre al 2 de enero revisan David y Fernando.

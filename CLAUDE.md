@@ -81,3 +81,4 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 - `.claude/settings.local.json` es personal y está ignorado; la configuración compartida de Claude va en `.claude/settings.json`.
 - Flujo de trabajo (ramas, commits, PR, DoD): ver `CONTRIBUTING.md`. Usa siempre el formato de rama y commit con ID (`HU-xx`, `REQ-xx`…).
 - Si un cambio toca la API, actualiza `docs/api/contrato-api.md` en el mismo cambio.
+- CI: `.github/workflows/backend.yml` ejecuta `./gradlew build` (Java 21, Testcontainers) en cada PR y en cada push a `main`. Sin filtro de rutas a propósito, porque el check es obligatorio para fusionar. El frontend aún no tiene job.
