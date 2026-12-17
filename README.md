@@ -25,7 +25,39 @@ el almacén reserva stock y el comercial ve el estado.
 
 ## Puesta en marcha
 
-_Pendiente: se completará cuando el entorno de desarrollo (PostgreSQL) esté configurado._
+### 1. Configuración
+
+```bash
+cp .env.example .env
+```
+
+Edita `.env` y pon tu propia contraseña en `POSTGRES_PASSWORD`.
+Si el puerto 5433 está ocupado en tu máquina, cambia `POSTGRES_PORT`.
+El `.env` no se sube nunca al repositorio.
+
+### 2. Base de datos (PostgreSQL en Docker)
+
+```bash
+docker compose up -d
+docker compose ps        # el estado debe ser "healthy"
+```
+
+Para pararla: `docker compose down` (los datos se conservan en el volumen).
+Para borrar también los datos: `docker compose down -v`.
+
+### 3. Backend
+
+```bash
+cd backend
+./gradlew bootRun        # en Windows (PowerShell): .\gradlew.bat bootRun
+```
+
+También se puede arrancar `BackendApplication` desde IntelliJ.
+La API queda en http://localhost:8080. El backend lee el mismo `.env` de la raíz.
+
+### 4. Frontend
+
+_Pendiente._
 
 ## Equipo
 
