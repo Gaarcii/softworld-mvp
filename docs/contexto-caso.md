@@ -55,10 +55,13 @@ estado autorizado (el persistido), evitar la doble reserva y seguir el caso por 
   El backend se arranca desde IntelliJ y el frontend con `ng serve`.
 - Configuración: un único `.env` en la raíz, compartido por Docker Compose y Spring (Spring debe importarlo; pendiente en SETUP-02).
 
-## Decisiones abiertas (no las tomes tú: propón opciones y espera)
-- ADR-001: arquitectura. Escenario A (monolito modular) o B (backend común + clientes). R4-03 empuja hacia A.
-- ADR-003: Docker solo para Postgres en desarrollo (justificación: R4-09, reproducibilidad).
-- Tests de integración del backend: Testcontainers o H2.
+## Decisiones tomadas (ver `docs/adr/`)
+- ADR-001: monolito modular, paquetes por módulo de negocio (pedidos, reservas, clientes, productos, seguridad, compartido).
+  Un módulo solo usa los servicios de otro, nunca su repositorio.
+- ADR-002: cliente PWA (Angular) con IndexedDB para borrador y cola offline. La cola va DESPUÉS del POST /pedidos idempotente.
+- ADR-003: Docker solo para PostgreSQL; un `.env` en la raíz compartido por Compose y Spring.
+- ADR-004: tests de integración con Testcontainers (PostgreSQL real), no H2.
+- Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).
 
 ## Convenciones (UT3 §6)
 - `main` protegida; ramas cortas: `feat/REQ-03-idempotencia`, `fix/INC-01-...`
