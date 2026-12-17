@@ -55,6 +55,17 @@ cd backend
 También se puede arrancar `BackendApplication` desde IntelliJ.
 La API queda en http://localhost:8080. El backend lee el mismo `.env` de la raíz.
 
+### Pruebas del backend
+
+```bash
+cd backend
+./gradlew build          # compila y ejecuta todos los tests
+```
+
+Los tests de integración levantan su propio PostgreSQL con Testcontainers (ADR-004), así que
+**Docker tiene que estar en marcha** (en Windows, Docker Desktop abierto). No necesitan el `.env`
+ni la base de datos de `docker compose`: el contenedor de pruebas se crea y se borra solo.
+
 ### 4. Frontend
 
 _Pendiente._
