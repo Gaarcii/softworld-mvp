@@ -1,0 +1,71 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Visión general
+
+Monorepo del MVP de SoftWorld (Proyecto Intermodular DAM), recién generado a partir de los scaffolds oficiales; aún no hay lógica de negocio.
+
+- `backend/`: Spring Boot 4.2 + Java 21 (toolchain), Gradle 9 (wrapper). Paquete raíz `com.softworld.backend`.
+- `frontend/`: Angular 22 (standalone, signals, SCSS) como PWA, tests con Vitest + jsdom.
+- `docs/adr/`: Architecture Decision Records (vacío por ahora). Las decisiones de arquitectura relevantes deberían registrarse aquí.
+- `docs/contexto-caso.md`: contexto del caso, requisitos y decisiones.
+- `scripts/`: vacío por ahora.
+
+Los comentarios de `.gitignore` hacen referencia a requisitos con identificadores tipo `R4-10`; respeta esa nomenclatura si aparece en otros sitios.
+
+## Contexto del caso (léelo antes de proponer código)
+
+@docs/contexto-caso.md
+
+## Cómo trabajar con David
+
+- Modo aprendizaje: explica el enfoque y el porqué antes de generar código. No escribas archivos completos ni la solución entera salvo que lo pida.
+- Sé crítico: si algo contradice un requisito R4-xx o es mala práctica, dilo y argumenta.
+- No tomes decisiones abiertas (ADR pendientes): propón opciones y espera.
+- Si no sabes algo del caso o de una API, dilo; no especules.
+- Prioridad: un flujo de principio a fin funcionando y probado antes que más pantallas.
+
+## Comandos
+
+### Backend (desde `backend/`)
+
+```bash
+./gradlew bootRun                     # arrancar la API
+./gradlew build                       # compilar + tests
+./gradlew test                        # todos los tests (JUnit 5)
+./gradlew test --tests 'com.softworld.backend.BackendApplicationTests'          # una clase
+./gradlew test --tests 'com.softworld.backend.BackendApplicationTests.contextLoads'  # un método
+```
+
+### Frontend (desde `frontend/`)
+
+```bash
+npm start                 # ng serve en http://localhost:4200 (configuración development)
+npm run build             # build de producción en dist/ (genera el service worker)
+npm run watch             # build development en modo watch
+npm test                  # ng test (Vitest)
+npx ng test --include src/app/app.spec.ts   # un único fichero de test
+npx prettier --write src  # formateo (printWidth 100, comillas simples, parser angular para HTML)
+```
+
+No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
+
+## Arquitectura y aspectos no obvios
+
+### Backend
+- Dependencias ya incluidas: Web MVC, Data JPA, Flyway (+ `flyway-database-postgresql`), Security, Validation y Actuator. Base de datos objetivo: **PostgreSQL**.
+- `application.properties` solo define el nombre de la app: **no hay datasource configurado**, así que `bootRun` y el test `contextLoads` (`@SpringBootTest`) fallarán hasta que se configure la conexión a PostgreSQL (p. ej. vía variables de entorno / `.env`, que está ignorado en git salvo `.env.example`). Los datos de Docker van en `docker-data/` o `postgres-data/` (ignorados).
+- El esquema se gestiona con migraciones Flyway en `src/main/resources/db/migration` (`V<n>__descripcion.sql`); no uses `ddl-auto` para crear tablas.
+- Spring Security está en el classpath: por defecto todos los endpoints exigen autenticación hasta que se defina un `SecurityFilterChain`.
+
+### Frontend
+- Arranque standalone: `src/main.ts` → `app.config.ts` (router + service worker) → componente `App`. Rutas en `app.routes.ts`.
+- PWA: `@angular/service-worker` registrado solo fuera de dev mode (`ngsw-config.json`, `public/manifest.webmanifest`, iconos en `public/icons/`). Para probar el SW hay que usar un build de producción servido estáticamente, no `ng serve`.
+- Los componentes nuevos se generan con SCSS y prefijo `app`. Presupuestos de producción: 500 kB aviso / 1 MB error inicial; 4 kB / 8 kB por estilo de componente.
+- TypeScript estricto en plantillas e inyección (`strictInjectionParameters`, `strictInputAccessModifiers`, `noPropertyAccessFromIndexSignature`).
+
+## Convenciones del repo
+
+- `.gitattributes` fuerza `eol=lf` en `backend/gradlew` y `crlf` en `*.bat`; mantén esos finales de línea (el equipo mezcla Windows y WSL).
+- `.claude/settings.local.json` es personal y está ignorado; la configuración compartida de Claude va en `.claude/settings.json`.

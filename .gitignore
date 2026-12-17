@@ -1,0 +1,35 @@
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.iml
+
+# Claude: solo lo personal
+.claude/settings.local.json
+
+# Entornos y secretos (R4-10)
+.env
+.env.*
+!.env.example
+
+# Docker
+docker-data/
+postgres-data/
+
+# Backend (Gradle)
+.gradle/
+build/
+target/
+
+# Frontend (Angular)
+.angular/
+node_modules/
+dist/
+coverage/
+out-tsc/
+.tmp/
+.cache/
+
+# Logs
+*.log
