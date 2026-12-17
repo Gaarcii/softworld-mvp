@@ -9,7 +9,9 @@ Monorepo del MVP de SoftWorld (Proyecto Intermodular DAM), recién generado a pa
 - `backend/`: Spring Boot 4.2 + Java 21 (toolchain), Gradle 9 (wrapper). Paquete raíz `com.softworld.backend`.
 - `frontend/`: Angular 22 (standalone, signals, SCSS) como PWA, tests con Vitest + jsdom.
 - `docs/adr/`: Architecture Decision Records (vacío por ahora). Las decisiones de arquitectura relevantes deberían registrarse aquí.
-- `docs/contexto-caso.md`: contexto del caso, requisitos y decisiones.
+- `docs/contexto-caso.md`: contexto del caso, estados, reglas críticas, tecnologías y decisiones.
+- `docs/api/contrato-api.md`: contrato de la API v1, la fuente de verdad técnica del backend y de la PWA.
+- `docs/plan-trabajo-ut4-ut5.md`: alcance, calendario y reparto de tareas.
 - `scripts/`: vacío por ahora.
 
 Los comentarios de `.gitignore` hacen referencia a requisitos con identificadores tipo `R4-10`; respeta esa nomenclatura si aparece en otros sitios.
@@ -77,3 +79,5 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 - `.gitattributes` fuerza `eol=lf` en `backend/gradlew` y `crlf` en `*.bat`; mantén esos finales de línea (el equipo mezcla Windows y WSL).
 - `.claude/settings.local.json` es personal y está ignorado; la configuración compartida de Claude va en `.claude/settings.json`.
 - Flujo de trabajo (ramas, commits, PR, DoD): ver `CONTRIBUTING.md`. Usa siempre el formato de rama y commit con ID.
+- Flujo de trabajo (ramas, commits, PR, DoD): ver `CONTRIBUTING.md`. Usa siempre el formato de rama y commit con ID (`HU-xx`, `REQ-xx`…).
+- Si un cambio toca la API, actualiza `docs/api/contrato-api.md` en el mismo cambio.

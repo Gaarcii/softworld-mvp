@@ -1,11 +1,17 @@
 # Cómo trabajamos en este repo
 
-Resumen de lo decidido en el plan de UT3 (§5 y §6), adaptado a un equipo de 3.
+Resumen de lo decidido en el plan de UT3 (§5 y §6) y en el plan de trabajo de UT4-UT5, adaptado a un equipo de 3.
 
 ## 1. Tareas (backlog)
 
-- Cada tarea es un **Issue de GitHub** con su ID en el título: `REQ-03: pedido idempotente por id_origen`.
-- IDs válidos: `REQ-xx` / `R4-xx` (requisitos), `INC-xx` (incidencias del caso), `SETUP-xx` (configuración), `DOC-xx` (documentación).
+- Cada tarea es un **Issue de GitHub** con su ID en el título: `HU-01: crear pedido validando la disponibilidad`.
+- IDs válidos:
+  - `HU-xx`: historias de usuario (HU-01 a HU-06)
+  - `REQ-xx` / `R4-xx`: requisitos de UT1 y UT3
+  - `INC-xx` / `DEF-xx`: incidencias del caso
+  - `ADR-xx`: decisiones de arquitectura
+  - `SETUP-xx`: configuración
+  - `DOC-xx`: documentación
 - Antes de empezar una tarea (Definition of Ready): está claro qué se pide y cómo se comprueba, y no depende de algo sin hacer.
 - Asígnate el issue antes de empezar para que no lo coja otro.
 
@@ -16,24 +22,26 @@ Resumen de lo decidido en el plan de UT3 (§5 y §6), adaptado a un equipo de 3.
 
 | Tipo | Formato | Ejemplo |
 |---|---|---|
-| Funcionalidad | `feat/<ID>-<descripcion>` | `feat/REQ-03-idempotencia` |
+| Funcionalidad | `feat/<ID>-<descripcion>` | `feat/HU-01-crear-pedido` |
 | Corrección | `fix/<ID>-<descripcion>` | `fix/INC-01-duplicado-reconexion` |
-| Documentación | `docs/<ID>-<descripcion>` | `docs/DOC-01-adr-002-pwa` |
+| Documentación | `docs/<ID>-<descripcion>` | `docs/ADR-01-arquitectura` |
 | Configuración | `chore/<ID>-<descripcion>` | `chore/SETUP-02-docker-postgres` |
-| Urgencia | `hotfix/<ID>-<descripcion>` | `hotfix/INC-05-login-roto` |
+| Urgencia | `hotfix/<ID>-<descripcion>` | `hotfix/DEF-01-login-roto` |
 
 - "Corta" quiere decir que se fusiona en 1-3 días. Si crece, se divide en otra tarea.
+- El desarrollo se reparte **por historias, no por capas**: quien hace una historia la hace completa, del backend
+  a la interfaz, con sus pruebas.
 
 ```bash
 git switch main
 git pull
-git switch -c feat/REQ-03-idempotencia
+git switch -c feat/HU-01-crear-pedido
 ```
 
 ## 3. Commits
 
 - Formato: `<ID>: <qué hace, en presente>`
-  - ✅ `REQ-03: rechaza pedido con id_origen duplicado`
+  - ✅ `HU-01: rechaza pedido con idOrigen ya usado por otro usuario`
   - ❌ `cambios`, `arreglo`, `wip`
 - Commits pequeños y frecuentes. Nada de binarios, `.env`, `node_modules` ni `build/`.
 
@@ -48,26 +56,31 @@ git switch -c feat/REQ-03-idempotencia
    ```
 2. Abre el PR contra `main` y rellena la plantilla. Título = ID + descripción.
 3. Revisión:
-   - **Riesgo alto** (pedidos, reservas, seguridad, migraciones de BD): revisa alguien distinto del autor antes de fusionar.
+   - **Riesgo alto** (pedidos, reservas, stock, seguridad, migraciones de BD, contrato de la API):
+     revisa alguien distinto del autor antes de fusionar. Del 19 de diciembre al 2 de enero revisan David y Fernando.
    - **Resto** (documentación, configuración, estilos): el autor puede fusionar su propio PR.
-4. El revisor comprueba: ¿hace lo que dice el issue?, ¿tiene pruebas del caso normal **y** de la excepción?, ¿hay secretos o datos reales?
+   - _Cambio respecto al plan del 15/12, que pedía revisión en todos los PR. Acordado el 17/12._
+4. El revisor comprueba: ¿hace lo que dice el issue y el contrato?, ¿tiene pruebas del caso normal **y** de la excepción?,
+   ¿hay secretos o datos reales?
 5. Fusión con **Squash and merge** (un commit por tarea en `main`). Después se borra la rama.
 
 ## 5. Definition of Done
 
 Una tarea está terminada cuando:
-- [ ] El PR está aprobado y fusionado.
+- [ ] El PR está fusionado (y aprobado, si es de riesgo alto).
 - [ ] Las pruebas pertinentes pasan (no solo el caso feliz).
 - [ ] No hay secretos ni datos reales en el código.
-- [ ] La documentación afectada está actualizada (README, ADR, contrato de API).
+- [ ] La documentación afectada está actualizada (README, ADR, contrato de la API).
 - [ ] El issue está cerrado y enlazado al PR.
 
 Si un cambio es de riesgo alto, además: prueba de integración y revisión por otro miembro del equipo.
 
-## 6. Decisiones
+## 6. Decisiones y contrato
 
 - Toda decisión de arquitectura o tecnología va en `docs/adr/NNN-titulo.md` (contexto, alternativas, decisión, consecuencias).
 - Si lo hemos decidido por WhatsApp o en una llamada, no está decidido hasta que esté en un ADR.
+- **Todo cambio en la API actualiza `docs/api/contrato-api.md` en el mismo PR.** Un cambio incompatible
+  (quitar o renombrar un campo, añadir un estado…) pasa a v2 (contrato §11).
 
 ## 7. Versiones
 
@@ -75,7 +88,7 @@ Si un cambio es de riesgo alto, además: prueba de integración y revisión por 
 - Mientras no esté aceptado el piloto: `v0.x.y`. Para la demo de UT5 se etiqueta la versión exacta que se va a enseñar.
 
 ```bash
-git tag -a v0.1.0 -m "Primer vertical slice: POST /pedidos idempotente"
+git tag -a v0.1.0 -m "Primer vertical slice: crear pedido idempotente"
 git push origin v0.1.0
 ```
 
@@ -83,7 +96,8 @@ git push origin v0.1.0
 
 Se permite usar asistentes de IA (por ejemplo, Claude Code) con las condiciones de nuestro plan de UT3 (§11.2):
 el código generado se revisa en el PR como cualquier otro, con pruebas, y quien lo sube responde de él.
-El contexto que usa Claude Code está en `CLAUDE.md` y `docs/contexto-caso.md`.
+El contexto que usa Claude Code está en `CLAUDE.md`, `docs/contexto-caso.md`, `docs/api/contrato-api.md`
+y `docs/plan-trabajo-ut4-ut5.md`.
 
 ## 9. Chuleta de Git
 
@@ -95,23 +109,23 @@ git switch main
 git pull
 
 # 2. Crear la rama y cambiarse a ella
-git switch -c feat/REQ-03-idempotencia
+git switch -c feat/HU-01-crear-pedido
 
 # 3. Trabajar y hacer commits
 git add .
-git commit -m "REQ-03: rechaza pedido con id_origen duplicado"
+git commit -m "HU-01: crea pedido con retención de stock"
 
 # 4. Primera subida de la rama (el -u la enlaza con GitHub)
-git push -u origin feat/REQ-03-idempotencia
+git push -u origin feat/HU-01-crear-pedido
 #    Las siguientes veces basta con:
 git push
 
-# 5. Abrir el PR en GitHub → revisión → Squash and merge
+# 5. Abrir el PR en GitHub → revisión (si es riesgo alto) → Squash and merge
 
 # 6. Volver a main y borrar la rama local
 git switch main
 git pull
-git branch -D feat/REQ-03-idempotencia
+git branch -D feat/HU-01-crear-pedido
 git fetch --prune
 ```
 
@@ -172,7 +186,7 @@ git branch -vv | Select-String ': gone]' | ForEach-Object { ($_ -split '\s+')[1]
 Solo si GitHub no la borró sola:
 
 ```bash
-git push origin --delete feat/REQ-03-idempotencia
+git push origin --delete feat/HU-01-crear-pedido
 ```
 
 ### Apaños frecuentes
@@ -187,10 +201,10 @@ git stash pop
 git reset --soft HEAD~1
 
 # Corregir el mensaje del último commit (solo si NO lo has subido)
-git commit --amend -m "REQ-03: mensaje corregido"
+git commit --amend -m "HU-01: mensaje corregido"
 
 # Renombrar la rama en la que estoy
-git branch -m feat/REQ-03-nombre-nuevo
+git branch -m feat/HU-01-nombre-nuevo
 
 # Descartar los cambios de un archivo (¡se pierden!)
 git restore <archivo>
