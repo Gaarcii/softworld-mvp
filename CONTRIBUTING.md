@@ -47,7 +47,9 @@ git switch -c feat/REQ-03-idempotencia
    cd frontend && npm test            # si tocaste frontend
    ```
 2. Abre el PR contra `main` y rellena la plantilla. Título = ID + descripción.
-3. **Revisa alguien distinto del autor.** Mínimo 1 aprobación. Turno de revisión: David → Pau → Luigui → David.
+3. Revisión:
+   - **Riesgo alto** (pedidos, reservas, seguridad, migraciones de BD): revisa alguien distinto del autor antes de fusionar.
+   - **Resto** (documentación, configuración, estilos): el autor puede fusionar su propio PR.
 4. El revisor comprueba: ¿hace lo que dice el issue?, ¿tiene pruebas del caso normal **y** de la excepción?, ¿hay secretos o datos reales?
 5. Fusión con **Squash and merge** (un commit por tarea en `main`). Después se borra la rama.
 
@@ -60,7 +62,7 @@ Una tarea está terminada cuando:
 - [ ] La documentación afectada está actualizada (README, ADR, contrato de API).
 - [ ] El issue está cerrado y enlazado al PR.
 
-Si un cambio toca **datos, seguridad o el flujo del pedido** (riesgo alto), además: prueba de integración y revisión por los otros dos.
+Si un cambio es de riesgo alto, además: prueba de integración y revisión por otro miembro del equipo.
 
 ## 6. Decisiones
 
