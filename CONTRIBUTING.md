@@ -59,7 +59,11 @@ git switch -c feat/HU-01-crear-pedido
    - **Riesgo alto** (pedidos, reservas, stock, seguridad, migraciones de BD, contrato de la API):
      revisa alguien distinto del autor antes de fusionar. Del 19 de diciembre al 2 de enero revisan David y Fernando.
    - **Resto** (documentación, configuración, estilos): el autor puede fusionar su propio PR.
-   - _Cambio respecto al plan del 15/12, que pedía revisión en todos los PR. Acordado el 17/12._
+   - **Revisión posterior:** si un PR de riesgo alto no tiene revisión en 24 horas y bloquea otras tareas, el autor
+     puede fusionarlo con las pruebas en verde. Lo indica en la descripción del PR
+     (`Fusionado con revisión posterior: bloquea <tareas>`). La revisión se hace después sobre el PR fusionado,
+     y lo que se encuentre se corrige en un PR nuevo.
+   - _Cambios respecto al plan del 15/12, que pedía revisión previa en todos los PR. Acordados el 17/12._
 4. El revisor comprueba: ¿hace lo que dice el issue y el contrato?, ¿tiene pruebas del caso normal **y** de la excepción?,
    ¿hay secretos o datos reales?
 5. Fusión con **Squash and merge** (un commit por tarea en `main`). Después se borra la rama.
@@ -67,13 +71,14 @@ git switch -c feat/HU-01-crear-pedido
 ## 5. Definition of Done
 
 Una tarea está terminada cuando:
-- [ ] El PR está fusionado (y aprobado, si es de riesgo alto).
+- [ ] El PR está fusionado (y aprobado, si es de riesgo alto; o con la revisión posterior hecha, si se usó la excepción).
 - [ ] Las pruebas pertinentes pasan (no solo el caso feliz).
 - [ ] No hay secretos ni datos reales en el código.
 - [ ] La documentación afectada está actualizada (README, ADR, contrato de la API).
 - [ ] El issue está cerrado y enlazado al PR.
 
-Si un cambio es de riesgo alto, además: prueba de integración y revisión por otro miembro del equipo.
+Si un cambio es de riesgo alto, además: prueba de integración y revisión por otro miembro del equipo
+(previa o, con la excepción de §4, posterior).
 
 ## 6. Decisiones y contrato
 
