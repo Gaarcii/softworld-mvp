@@ -82,3 +82,120 @@ git push origin v0.1.0
 Se permite usar asistentes de IA (por ejemplo, Claude Code) con las condiciones de nuestro plan de UT3 (§11.2):
 el código generado se revisa en el PR como cualquier otro, con pruebas, y quien lo sube responde de él.
 El contexto que usa Claude Code está en `CLAUDE.md` y `docs/contexto-caso.md`.
+
+## 9. Chuleta de Git
+
+### El ciclo completo de una tarea
+
+```bash
+# 1. Partir de main actualizado
+git switch main
+git pull
+
+# 2. Crear la rama y cambiarse a ella
+git switch -c feat/REQ-03-idempotencia
+
+# 3. Trabajar y hacer commits
+git add .
+git commit -m "REQ-03: rechaza pedido con id_origen duplicado"
+
+# 4. Primera subida de la rama (el -u la enlaza con GitHub)
+git push -u origin feat/REQ-03-idempotencia
+#    Las siguientes veces basta con:
+git push
+
+# 5. Abrir el PR en GitHub → revisión → Squash and merge
+
+# 6. Volver a main y borrar la rama local
+git switch main
+git pull
+git branch -D feat/REQ-03-idempotencia
+git fetch --prune
+```
+
+> **¿Por qué `-D` y no `-d`?** Con *Squash and merge*, GitHub junta tus commits en uno nuevo dentro de `main`.
+> Git no reconoce tus commits originales en `main`, así que `-d` se queja de que la rama "no está fusionada".
+> Si el PR ya está fusionado en GitHub, `-D` es seguro.
+
+### Ver ramas
+
+```bash
+git branch            # ramas locales (la actual con *)
+git branch -a         # locales + remotas
+git branch -vv        # con su rama remota y si va por delante o por detrás
+```
+
+### Traer los últimos cambios de main a tu rama
+
+Hazlo antes de abrir el PR, o si `main` ha cambiado mientras trabajabas:
+
+```bash
+git fetch origin
+git rebase origin/main
+# si ya habías subido la rama, hay que forzar la subida (de forma segura):
+git push --force-with-lease
+```
+
+Si el rebase da **conflictos**:
+```bash
+# 1. Abre los archivos marcados, resuelve el conflicto y guarda
+git add <archivo>
+git rebase --continue
+# Si te lías y quieres volver a como estabas antes del rebase:
+git rebase --abort
+```
+
+> Usa siempre `--force-with-lease`, nunca `--force` a secas: si un compañero ha subido algo a tu rama, el primero se niega en vez de machacarlo.
+
+### Limpiar todas las ramas locales ya fusionadas
+
+Borra las ramas locales cuya rama remota ya no existe (porque GitHub la borró al fusionar):
+
+```bash
+# WSL / Linux / Mac
+git switch main
+git fetch --prune
+git branch -vv | grep ': gone]' | awk '{print $1}' | xargs -r git branch -D
+```
+
+```powershell
+# PowerShell (Windows)
+git switch main
+git fetch --prune
+git branch -vv | Select-String ': gone]' | ForEach-Object { ($_ -split '\s+')[1] } | ForEach-Object { git branch -D $_ }
+```
+
+### Borrar una rama remota a mano
+
+Solo si GitHub no la borró sola:
+
+```bash
+git push origin --delete feat/REQ-03-idempotencia
+```
+
+### Apaños frecuentes
+
+```bash
+# Me he equivocado de rama y aún no he hecho commit → me llevo los cambios a otra
+git stash
+git switch -c fix/INC-01-lo-correcto
+git stash pop
+
+# Deshacer el último commit SIN perder los cambios (solo si NO lo has subido)
+git reset --soft HEAD~1
+
+# Corregir el mensaje del último commit (solo si NO lo has subido)
+git commit --amend -m "REQ-03: mensaje corregido"
+
+# Renombrar la rama en la que estoy
+git branch -m feat/REQ-03-nombre-nuevo
+
+# Descartar los cambios de un archivo (¡se pierden!)
+git restore <archivo>
+```
+
+### Reglas de oro
+
+- Nunca trabajes directamente en `main`. Si te das cuenta de que lo estás haciendo, `git stash` y crea una rama.
+- Nunca reescribas (`reset`, `amend`, `rebase`) commits que **otro** ya tiene. En tu propia rama, antes del PR, no pasa nada.
+- Ante la duda, `git status`: casi siempre te dice qué hacer a continuación.
