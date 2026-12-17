@@ -1,0 +1,57 @@
+# Integración continua del backend (SETUP-06): compila y ejecuta todos los tests en cada PR y en cada push a main.
+# Los tests de integración usan Testcontainers (ADR-004): los runners de GitHub ya traen Docker.
+name: Backend
+
+on:
+  # Sin filtro de rutas a propósito: si este check es obligatorio para fusionar, un PR que no toque el backend
+  # se quedaría esperando un check que nunca se ejecuta.
+  pull_request:
+  push:
+    branches: [main]
+
+# Mínimo privilegio: el workflow solo lee el código.
+permissions:
+  contents: read
+
+# Un push nuevo al mismo PR cancela la ejecución anterior.
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Cachea las dependencias y valida el gradle-wrapper.jar (protege frente a un wrapper manipulado).
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Compilar y ejecutar los tests
+        run: ./gradlew build
+
+      # Evidencia de las pruebas (memoria, apartado 11), también cuando fallan.
+      - name: Guardar los informes de tests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-tests-backend
+          path: |
+            backend/build/reports/tests/test/
+            backend/build/test-results/test/
+          if-no-files-found: ignore
+          retention-days: 14
