@@ -33,3 +33,6 @@ out-tsc/
 
 # Logs
 *.log
+
+#Fuentes del Centro
+docs/fuentes/

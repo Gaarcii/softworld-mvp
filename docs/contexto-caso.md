@@ -50,6 +50,10 @@ estado autorizado (el persistido), evitar la doble reserva y seguir el caso por 
 - ADR-002: canal = PWA. Offline con IndexedDB en lugar del SQLite de REQ-09; anotar el cambio en el
   registro de coherencia de UT4. La cola offline va DESPUÉS del `POST /pedidos` idempotente.
 - Base de datos: PostgreSQL. Esquema solo con migraciones Flyway.
+- Ramas: `main` + ramas cortas por tarea (sin rama `dev`); versiones con etiquetas semánticas en `main`. Ver `CONTRIBUTING.md`.
+- Entorno de desarrollo: Docker SOLO para PostgreSQL (un único `docker-compose.yml`, sin compose de prod).
+  El backend se arranca desde IntelliJ y el frontend con `ng serve`.
+- Configuración: un único `.env` en la raíz, compartido por Docker Compose y Spring (Spring debe importarlo; pendiente en SETUP-02).
 
 ## Decisiones abiertas (no las tomes tú: propón opciones y espera)
 - ADR-001: arquitectura. Escenario A (monolito modular) o B (backend común + clientes). R4-03 empuja hacia A.
