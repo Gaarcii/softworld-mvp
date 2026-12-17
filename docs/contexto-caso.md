@@ -67,4 +67,7 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 - ADR-002: cliente PWA (Angular) con IndexedDB. HU-06 acotada: cola offline con reenvío por el mismo idOrigen.
 - ADR-003: Docker Compose (Postgres para desarrollo; entorno completo para demo y producción simulada).
 - ADR-004: tests de integración con Testcontainers (PostgreSQL real), no H2.
+- ADR-005: modelo físico de datos. `id` interno + `codigo` legible (`PED-0180`); `stock_retenido` como columna de `producto`;
+  **Incidencia sin tabla en la v1** (solo en el modelo de la memoria y en los datos del prototipo de HU-04);
+  `usuario.activo` como vigencia (supuesto S-40).
 - Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).
