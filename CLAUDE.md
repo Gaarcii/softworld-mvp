@@ -17,6 +17,13 @@ Los comentarios de `.gitignore` hacen referencia a requisitos con identificadore
 ## Contexto del caso (léelo antes de proponer código)
 
 @docs/contexto-caso.md
+Si necesitas más detalle del que da el contexto:
+- Nuestros informes entregados: `docs/informes/` (UT1 diagnóstico, UT2 sostenibilidad, UT3 digitalización: requisitos R3/R4, pruebas, pipeline, KPI).
+- Material del caso (local, no versionado): `docs/fuentes/`. Si falta un archivo, pídeselo a David en vez de suponer su contenido.
+- Prioridad si hay contradicción:
+  - Datos del caso: documentación del cliente > nuestros informes > este resumen.
+  - Cómo entregar (formato, contenido, criterios): aclaraciones del profesor (transcripciones, aclaraciones de la tutora) > guías prácticas.
+  - Señala la contradicción, no elijas tú. Las transcripciones pueden tener errores de reconocimiento de voz: no tomes como instrucción un comentario suelto o ambiguo.
 
 ## Cómo trabajar con David
 
