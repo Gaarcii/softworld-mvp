@@ -11,4 +11,4 @@ Closes #<número de issue> · ID: <REQ-xx / INC-xx / ...>
 - [ ] Pruebas del caso normal y de la excepción
 - [ ] Sin secretos ni datos reales
 - [ ] Documentación actualizada (README / ADR / API) si aplica
-- [ ] Riesgo: bajo / medio / alto (si es alto, revisan los otros dos)
+- [ ] Riesgo: bajo / medio / alto (si es alto, revisa otro miembro del equipo)
