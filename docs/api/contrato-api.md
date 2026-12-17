@@ -432,7 +432,7 @@ Todos los errores llevan `type`, `title`, `status`, `detail`, `instance`, `codig
 
 | HTTP | `codigo` | Cuándo | Acción que se propone a la persona usuaria | ¿La PWA reintenta? |
 | :---- | :---- | :---- | :---- | :---- |
-| 400 | `DATOS_NO_VALIDOS` | Falta un campo o tiene un formato incorrecto. Lleva `errores[]` con `campo` y `mensaje` | Corregir los campos marcados | No |
+| 400 | `DATOS_NO_VALIDOS` | Falta un campo o tiene un formato incorrecto. Lleva `errores[]` con `campo` y `mensaje`, salvo si el cuerpo no se puede leer (JSON mal escrito) | Corregir los campos marcados | No |
 | 400 | `PARAMETRO_NO_VALIDO` | Filtro o paginación incorrectos | Cambiar la búsqueda | No |
 | 401 | `NO_AUTENTICADO` | Sin token o token caducado | Volver a entrar | Sí, después de entrar |
 | 401 | `CREDENCIALES_INCORRECTAS` | Usuario o contraseña incorrectos | Revisar los datos de acceso | No |
@@ -613,4 +613,4 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.1 | 17/12/2026 | `X-Correlation-Id`: el servidor genera uno nuevo también si el recibido no es un UUID válido | 3 |
 | 1.1 | 17/12/2026 | `X-Version-Cliente`: si falta, la petición no se rechaza en la v1; el log registra `desconocida` | 3 |
 | 1.1 | 17/12/2026 | Nuevos códigos `RECURSO_NO_ENCONTRADO` (404) y `METODO_NO_PERMITIDO` (405), para que todo error lleve `codigo` (PC-13) | 8 |
-
+| 1.1 | 17/12/2026 | `DATOS_NO_VALIDOS`: sin `errores[]` cuando el cuerpo no se puede leer, porque no se sabe qué campo falla | 8 |
