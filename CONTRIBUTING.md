@@ -1,0 +1,84 @@
+# Cómo trabajamos en este repo
+
+Resumen de lo decidido en el plan de UT3 (§5 y §6), adaptado a un equipo de 3.
+
+## 1. Tareas (backlog)
+
+- Cada tarea es un **Issue de GitHub** con su ID en el título: `REQ-03: pedido idempotente por id_origen`.
+- IDs válidos: `REQ-xx` / `R4-xx` (requisitos), `INC-xx` (incidencias del caso), `SETUP-xx` (configuración), `DOC-xx` (documentación).
+- Antes de empezar una tarea (Definition of Ready): está claro qué se pide y cómo se comprueba, y no depende de algo sin hacer.
+- Asígnate el issue antes de empezar para que no lo coja otro.
+
+## 2. Ramas
+
+- `main` siempre funciona. **Nadie hace push directo a `main`.**
+- Una rama corta por tarea, creada desde `main` actualizado:
+
+| Tipo | Formato | Ejemplo |
+|---|---|---|
+| Funcionalidad | `feat/<ID>-<descripcion>` | `feat/REQ-03-idempotencia` |
+| Corrección | `fix/<ID>-<descripcion>` | `fix/INC-01-duplicado-reconexion` |
+| Documentación | `docs/<ID>-<descripcion>` | `docs/DOC-01-adr-002-pwa` |
+| Configuración | `chore/<ID>-<descripcion>` | `chore/SETUP-02-docker-postgres` |
+| Urgencia | `hotfix/<ID>-<descripcion>` | `hotfix/INC-05-login-roto` |
+
+- "Corta" quiere decir que se fusiona en 1-3 días. Si crece, se divide en otra tarea.
+
+```bash
+git switch main
+git pull
+git switch -c feat/REQ-03-idempotencia
+```
+
+## 3. Commits
+
+- Formato: `<ID>: <qué hace, en presente>`
+  - ✅ `REQ-03: rechaza pedido con id_origen duplicado`
+  - ❌ `cambios`, `arreglo`, `wip`
+- Commits pequeños y frecuentes. Nada de binarios, `.env`, `node_modules` ni `build/`.
+
+## 4. Pull request
+
+1. Antes de abrirlo, actualiza tu rama con `main` y comprueba que todo pasa:
+   ```bash
+   git fetch origin
+   git rebase origin/main
+   cd backend && ./gradlew build      # si tocaste backend
+   cd frontend && npm test            # si tocaste frontend
+   ```
+2. Abre el PR contra `main` y rellena la plantilla. Título = ID + descripción.
+3. **Revisa alguien distinto del autor.** Mínimo 1 aprobación. Turno de revisión: David → Pau → Luigui → David.
+4. El revisor comprueba: ¿hace lo que dice el issue?, ¿tiene pruebas del caso normal **y** de la excepción?, ¿hay secretos o datos reales?
+5. Fusión con **Squash and merge** (un commit por tarea en `main`). Después se borra la rama.
+
+## 5. Definition of Done
+
+Una tarea está terminada cuando:
+- [ ] El PR está aprobado y fusionado.
+- [ ] Las pruebas pertinentes pasan (no solo el caso feliz).
+- [ ] No hay secretos ni datos reales en el código.
+- [ ] La documentación afectada está actualizada (README, ADR, contrato de API).
+- [ ] El issue está cerrado y enlazado al PR.
+
+Si un cambio toca **datos, seguridad o el flujo del pedido** (riesgo alto), además: prueba de integración y revisión por los otros dos.
+
+## 6. Decisiones
+
+- Toda decisión de arquitectura o tecnología va en `docs/adr/NNN-titulo.md` (contexto, alternativas, decisión, consecuencias).
+- Si lo hemos decidido por WhatsApp o en una llamada, no está decidido hasta que esté en un ADR.
+
+## 7. Versiones
+
+- Versionado semántico con etiquetas: `v0.1.0`, `v0.2.0`…
+- Mientras no esté aceptado el piloto: `v0.x.y`. Para la demo de UT5 se etiqueta la versión exacta que se va a enseñar.
+
+```bash
+git tag -a v0.1.0 -m "Primer vertical slice: POST /pedidos idempotente"
+git push origin v0.1.0
+```
+
+## 8. Uso de IA
+
+Se permite usar asistentes de IA (por ejemplo, Claude Code) con las condiciones de nuestro plan de UT3 (§11.2):
+el código generado se revisa en el PR como cualquier otro, con pruebas, y quien lo sube responde de él.
+El contexto que usa Claude Code está en `CLAUDE.md` y `docs/contexto-caso.md`.

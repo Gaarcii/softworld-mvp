@@ -69,3 +69,4 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 
 - `.gitattributes` fuerza `eol=lf` en `backend/gradlew` y `crlf` en `*.bat`; mantén esos finales de línea (el equipo mezcla Windows y WSL).
 - `.claude/settings.local.json` es personal y está ignorado; la configuración compartida de Claude va en `.claude/settings.json`.
+- Flujo de trabajo (ramas, commits, PR, DoD): ver `CONTRIBUTING.md`. Usa siempre el formato de rama y commit con ID.
