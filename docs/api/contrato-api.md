@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | :---- | :---- |
-| Versión del contrato | v1 · versión 1.0 |
-| Fecha | 15/12/2026 |
+| Versión del contrato | v1 · versión 1.1 (cambios en el apartado 16) |
+| Fecha | 15/12/2026 · revisado el 17/12/2026 |
 | Responsable | David García Torres (desarrollo y operación) |
 | Estado | Cerrado el 15/12/2026. Las decisiones del equipo que le afectan están en el apartado 15 |
 | Historias cubiertas | HU-01, HU-02 y HU-06 acotada (vertical slice). Seguimiento del pedido para roles internos (HU-03 parcial) |
@@ -51,9 +51,9 @@ Queda fuera de la v1 lo que recoge el apartado 14\.
 | Cabecera | Dirección | Obligatoria | Uso |
 | :---- | :---- | :---- | :---- |
 | `Authorization: Bearer {token}` | Petición | Sí, salvo `login` y `salud` | Autenticación nominativa |
-| `X-Correlation-Id` | Petición y respuesta | Recomendada | UUID que genera la PWA por cada operación de usuario. Si falta, lo genera el servidor. Se devuelve siempre en la respuesta y en los errores |
+| `X-Correlation-Id` | Petición y respuesta | Recomendada | UUID que genera la PWA por cada operación de usuario. Si falta o no es un UUID válido, lo genera el servidor (así no entra texto arbitrario en los logs). Se devuelve siempre en la respuesta y en los errores |
 | `X-Intento` | Petición | No | Número de intento (1, 2, 3...) cuando la PWA reintenta. Alimenta el log de reintentos de R4-06 |
-| `X-Version-Cliente` | Petición | Sí | Versión de la PWA (`1.0.0`). Permite saber qué versión del cliente provocó un error |
+| `X-Version-Cliente` | Petición | Sí | Versión de la PWA (`1.0.0`). Permite saber qué versión del cliente provocó un error. En la v1, si falta o no tiene el formato `X.Y.Z`, la petición no se rechaza: el log registra `desconocida` |
 | `Retry-After` | Respuesta | En 429 y 503 | Segundos que debe esperar el cliente antes de reintentar |
 
 ## **4\. Seguridad**
@@ -438,6 +438,8 @@ Todos los errores llevan `type`, `title`, `status`, `detail`, `instance`, `codig
 | 401 | `CREDENCIALES_INCORRECTAS` | Usuario o contraseña incorrectos | Revisar los datos de acceso | No |
 | 403 | `ACCESO_DENEGADO` | El rol no permite la operación | Ninguna. Contactar con administración si es un error | No |
 | 404 | `CLIENTE_NO_ENCONTRADO`, `PRODUCTO_NO_ENCONTRADO`, `PEDIDO_NO_ENCONTRADO` | No existe o no es visible para ese usuario | Revisar el código | No |
+| 404 | `RECURSO_NO_ENCONTRADO` | La ruta no existe en la API | Ninguna: es un fallo de la PWA | No |
+| 405 | `METODO_NO_PERMITIDO` | La ruta existe, pero no admite ese método HTTP | Ninguna: es un fallo de la PWA | No |
 | 409 | `ID_ORIGEN_REUTILIZADO` | El `idOrigen` ya se usó para otro pedido | Ninguna: es un fallo de la PWA. Se registra como incidencia | No |
 | 409 | `STOCK_INSUFICIENTE` | Alguna línea pide más de lo disponible. Lleva `lineas[]` | Reducir cantidades o quitar líneas y enviar un pedido nuevo | No |
 | 409 | `TRANSICION_NO_PERMITIDA` | La acción no es posible en el estado actual. Lleva `estadoActual` | Actualizar la pantalla para ver el estado real | No |
@@ -600,4 +602,15 @@ La numeración continúa la de la UT3 (S-33).
 | D-12 | HU-06 entra acotada a la pérdida de conexión durante el registro, con un interruptor de configuración | Apartado 6.3. La API no cambia: el mismo `POST /pedidos` idempotente sirve con y sin conexión |
 | D-13 | No hay cancelación en la v1 | Se quitan la operación `cancelar` y los estados `CANCELADO` y `ANULADA`. El paso 8 de la demo se cubre con el rollback del despliegue |
 | D-14 | Se anotan en el registro de coherencia de la memoria (apartado 3\) cuatro cambios: R4-04 pasa a dos estados separados (D-02); REQ-09 pasa de SQLite a IndexedDB; REQ-05 deja de enviar el pedido a StockControl y lo pone en la bandeja del almacén de la nueva plataforma (D-11); HU-06 entra acotada (D-12) | Ninguno. Es trazabilidad para la memoria |
+
+## **16\. Registro de cambios**
+
+Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
+
+| Versión | Fecha | Cambio | Apartado |
+| :---- | :---- | :---- | :---- |
+| 1.0 | 15/12/2026 | Versión inicial | Todos |
+| 1.1 | 17/12/2026 | `X-Correlation-Id`: el servidor genera uno nuevo también si el recibido no es un UUID válido | 3 |
+| 1.1 | 17/12/2026 | `X-Version-Cliente`: si falta, la petición no se rechaza en la v1; el log registra `desconocida` | 3 |
+| 1.1 | 17/12/2026 | Nuevos códigos `RECURSO_NO_ENCONTRADO` (404) y `METODO_NO_PERMITIDO` (405), para que todo error lleve `codigo` (PC-13) | 8 |
 
