@@ -31,6 +31,34 @@ CREATE TABLE pedido (
     )
 );
 
+-- Transiciones del pedido (contrato §6.1): nace en PENDIENTE_RESERVA y solo sale de ahí. CONFIRMADO y RECHAZADO son finales.
+-- Es un trigger porque un CHECK solo ve la fila nueva, no el estado del que viene.
+-- Solo protege la columna estado: historial, reservas, stock y version los mantiene el servicio en su transacción (ADR-005).
+CREATE FUNCTION comprobar_transicion_pedido() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.estado <> 'PENDIENTE_RESERVA' THEN
+            RAISE EXCEPTION 'tg_pedido_estado_inicial: un pedido no puede crearse en estado %', NEW.estado
+                USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_pedido_estado_inicial';
+        END IF;
+    -- Un UPDATE que deja el mismo estado es válido: JPA puede incluir la columna aunque no haya cambiado.
+    ELSIF NEW.estado <> OLD.estado AND OLD.estado <> 'PENDIENTE_RESERVA' THEN
+        RAISE EXCEPTION 'tg_pedido_transicion: % es un estado final y no puede pasar a %', OLD.estado, NEW.estado
+            USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_pedido_transicion';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER tg_pedido_estado_inicial
+    BEFORE INSERT ON pedido
+    FOR EACH ROW EXECUTE FUNCTION comprobar_transicion_pedido();
+
+CREATE TRIGGER tg_pedido_transicion
+    BEFORE UPDATE OF estado ON pedido
+    FOR EACH ROW EXECUTE FUNCTION comprobar_transicion_pedido();
+
 CREATE TABLE linea_pedido (
     id          bigint GENERATED ALWAYS AS IDENTITY,
     pedido_id   bigint  NOT NULL,
@@ -84,12 +112,11 @@ CREATE TABLE transicion (
     CONSTRAINT pk_transicion PRIMARY KEY (id),
     CONSTRAINT fk_transicion_pedido FOREIGN KEY (pedido_id) REFERENCES pedido (id),
     CONSTRAINT fk_transicion_usuario FOREIGN KEY (usuario_id) REFERENCES usuario (id),
-    CONSTRAINT ck_transicion_rol CHECK (rol IN ('COMERCIAL', 'ALMACEN', 'ADMINISTRACION', 'SOPORTE', 'OPERACION')),
-    -- Solo las transiciones del contrato (§6.1). CONFIRMADO y RECHAZADO son finales.
+    -- Solo las transiciones del contrato (§6.1), cada una con su rol: crea COMERCIAL y decide ALMACEN.
     -- El IS NOT NULL es necesario: con estado_anterior nulo, la comparación daría NULL y un CHECK acepta NULL.
     CONSTRAINT ck_transicion_permitida CHECK (
-        (estado_anterior IS NULL AND estado_nuevo = 'PENDIENTE_RESERVA')
+        (estado_anterior IS NULL AND estado_nuevo = 'PENDIENTE_RESERVA' AND rol = 'COMERCIAL')
         OR (estado_anterior IS NOT NULL AND estado_anterior = 'PENDIENTE_RESERVA'
-            AND estado_nuevo IN ('CONFIRMADO', 'RECHAZADO'))
+            AND estado_nuevo IN ('CONFIRMADO', 'RECHAZADO') AND rol = 'ALMACEN')
     )
 );

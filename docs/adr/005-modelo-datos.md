@@ -22,7 +22,9 @@ Cada tabla de negocio tiene un `id bigint` autogenerado (clave primaria y destin
 `USR-003`. La API solo expone el `codigo`; el `id` interno nunca sale del backend.
 
 - El código no se trunca al pasar de 9.999 (`PED-10000`): no se usa `lpad` con longitud fija, que corta los números largos.
-- El script de datos sintéticos no inventa códigos: el pedido número 180 que se inserta es `PED-0180` (DEF-DAM-01).
+- El script de datos sintéticos no inventa códigos. Para que el pedido número 180 sea `PED-0180` (DEF-DAM-01), tiene que
+  partir de una base de datos recién creada e insertar los pedidos en orden y sin fallos: una inserción fallida o deshecha
+  también consume un número de la secuencia. El script debe comprobar al terminar que `PED-0180` es el pedido esperado.
 - Responde al «identificador autorizado» de Cliente y al «código único» de Producto que pide el cliente (UT4, §7),
   y al problema de UT1: identificar al cliente del pedido sin ambigüedad (UT1, §8.4).
 
@@ -76,15 +78,19 @@ Los permisos de cada rol son la matriz del contrato (§4.3) y viven en el códig
 - Línea: cantidad entre 1 y 9.999 y sin producto repetido en el mismo pedido (§7.5, reglas 2 y 3).
 - Una reserva por línea, con `UNIQUE` sobre la línea (D-03). Su producto y su cantidad son los de la línea.
 - `pedido.motivo` de 5 a 200 caracteres, obligatorio solo si el estado es `RECHAZADO` (§7.7).
+- Transiciones de `pedido.estado` (§6.1), con un trigger: un pedido solo se puede insertar en `PENDIENTE_RESERVA`, y
+  `CONFIRMADO` y `RECHAZADO` son finales (riesgo «Manipulación de pedido», doc. cliente UT4 §9). Un `CHECK` no basta,
+  porque solo ve la fila nueva y no el estado anterior. El trigger mira una sola fila y no cambia datos.
 - Historial (`transicion`) con `estado_anterior` nulo en la creación y `correlation_id` (§5). Solo admite las
-  transiciones de §6.1 (`nulo → PENDIENTE_RESERVA` y `PENDIENTE_RESERVA → CONFIRMADO | RECHAZADO`): un error del
-  código no puede registrar un cambio desde un estado final (riesgo «Manipulación de pedido», doc. cliente UT4 §9).
+  transiciones de §6.1 con su rol: `nulo → PENDIENTE_RESERVA` (`COMERCIAL`) y
+  `PENDIENTE_RESERVA → CONFIRMADO | RECHAZADO` (`ALMACEN`).
 - Fechas en `timestamptz` (§3, UTC).
 
 **Reglas que no están en la base de datos**, a propósito:
 - El máximo de 50 líneas (supuesto S-37): lo valida la API, porque el supuesto puede cambiar con el piloto.
-- Que las reservas cambien de estado con su pedido: lo garantiza la transacción del servicio (lo prueba HU-02).
-  En la base de datos exigiría un trigger que mira dos tablas.
+- Que cada cambio de estado del pedido lleve su historial, el cambio de sus reservas, el del stock y el de `version`, y que
+  el historial coincida con el estado real del pedido: lo garantiza la transacción del servicio (§6.1) y lo prueban HU-01
+  y HU-02. En la base de datos exigiría triggers que miran varias tablas, también de otro módulo (ADR-001).
 - Que el historial no se modifique: el contrato lo exige «por la API», que no tiene operaciones para ello.
 - Índices de búsqueda: con el volumen del prototipo (180 pedidos) no aportan nada medible. Si una medida de REQ-01 o
   REQ-08 lo pide, se añaden con una migración nueva.
@@ -99,12 +105,24 @@ Las claves ajenas entre módulos (por ejemplo, de una línea de pedido a `produc
 base de datos. No contradicen ADR-001, que prohíbe leer las tablas de otro módulo desde el código.
 
 ## Consecuencias
-- (+) La unicidad de `id_origen` y el stock no negativo los garantiza PostgreSQL, no solo el código. Los tests con
-  Testcontainers (ADR-004) lo comprueban.
+- (+) La unicidad de `id_origen`, el stock no negativo y las transiciones del estado del pedido los garantiza PostgreSQL,
+  no solo el código. Los tests de las migraciones (ADR-004) comprueban cada restricción por separado y en secuencia.
 - (+) Cada módulo es dueño de sus tablas, como pide ADR-001.
 - (−) `stock_retenido` es un dato derivado: debe coincidir con la suma de las reservas `PENDIENTE` y `CONFIRMADA`.
-  Mitigación: un test de integración comprueba ese invariante tras crear, confirmar y rechazar.
+  Mitigación: los tests de integración de HU-01 y HU-02 (ver «Pruebas pendientes»).
+- (−) El trigger también afecta al script de datos: un pedido confirmado o rechazado se inserta en `PENDIENTE_RESERVA` y
+  después se actualiza.
 - (−) Sin tabla de incidencias, la HU-04 real necesita una migración más cuando entre.
+
+## Pruebas pendientes
+SETUP-04 solo prueba el esquema. Estas pruebas necesitan los servicios y son condición para cerrar cada historia:
+
+| Historia | Prueba |
+|---|---|
+| HU-01 | Dos pedidos simultáneos sobre el mismo producto, con stock para uno solo: uno se crea, el otro recibe `STOCK_INSUFICIENTE` y `disponible` no baja de 0 (§9.1) |
+| HU-01 | Tras crear, `stock_retenido` es la suma de las reservas `PENDIENTE` y `CONFIRMADA`, y el historial tiene la creación |
+| HU-02 | El mismo cuadre tras confirmar y tras rechazar |
+| HU-02 | Al confirmar y al rechazar cambian a la vez el pedido, todas sus reservas, el stock (solo al rechazar), `version` y el historial; si algo falla, no cambia nada (§6.1) |
 
 ## Nota para el registro de coherencia
 UT3 (§9.3) activaba la sincronización «solo para los comerciales del piloto», es decir, por usuario. El 15/12 se decidió

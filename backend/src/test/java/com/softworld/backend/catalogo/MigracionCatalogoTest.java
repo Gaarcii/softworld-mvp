@@ -17,6 +17,7 @@ import com.softworld.backend.TestcontainersConfiguration;
 
 /**
  * Comprueba contra PostgreSQL real que la migración V3 (productos y stock) aplica las reglas de ADR-005.
+ * Son pruebas secuenciales: la retención simultánea y el cuadre del retenido con las reservas se prueban en HU-01 y HU-02.
  * Cada test se deshace al terminar ({@code @Transactional}).
  */
 @SpringBootTest
@@ -39,6 +40,17 @@ class MigracionCatalogoTest {
 
 		long id = (Long) producto.get("id");
 		assertThat(producto.get("codigo")).isEqualTo("PRD-%04d".formatted(id));
+	}
+
+	@Test
+	void elCodigoNoSeTruncaConMasDeCuatroCifras() {
+		String codigo = jdbc.queryForObject("""
+				INSERT INTO producto (id, descripcion, unidad, stock_fisico)
+				OVERRIDING SYSTEM VALUE VALUES (12345, 'Tornillo M6', 'caja', 10)
+				RETURNING codigo
+				""", String.class);
+
+		assertThat(codigo).isEqualTo("PRD-12345");
 	}
 
 	@Test

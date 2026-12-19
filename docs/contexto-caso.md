@@ -69,5 +69,6 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 - ADR-004: tests de integración con Testcontainers (PostgreSQL real), no H2.
 - ADR-005: modelo físico de datos. `id` interno + `codigo` legible (`PED-0180`); `stock_retenido` como columna de `producto`;
   **Incidencia sin tabla en la v1** (solo en el modelo de la memoria y en los datos del prototipo de HU-04);
-  `usuario.activo` como vigencia (supuesto S-40).
+  `usuario.activo` como vigencia (supuesto S-40). Un trigger impide crear un pedido que no esté en `PENDIENTE_RESERVA` y
+  cambiar un estado final; historial, reservas, stock y `version` los cuadra el servicio (pruebas pendientes de HU-01 y HU-02 en el ADR).
 - Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).

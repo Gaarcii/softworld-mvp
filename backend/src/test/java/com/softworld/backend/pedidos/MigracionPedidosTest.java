@@ -124,6 +124,78 @@ class MigracionPedidosTest {
 				.hasMessageContaining("ck_pedido_motivo");
 	}
 
+	@Test
+	void rechazaInsertarUnPedidoYaConfirmado() {
+		assertThatThrownBy(() -> jdbc.update("""
+				INSERT INTO pedido (id_origen, cliente_id, creado_por, estado) VALUES (?, ?, ?, 'CONFIRMADO')
+				""", UUID.randomUUID(), clienteId, usuarioId))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("tg_pedido_estado_inicial");
+	}
+
+	@Test
+	void rechazaInsertarUnPedidoYaRechazado() {
+		assertThatThrownBy(() -> jdbc.update("""
+				INSERT INTO pedido (id_origen, cliente_id, creado_por, estado, motivo)
+				VALUES (?, ?, ?, 'RECHAZADO', 'Mercancía dañada en almacén')
+				""", UUID.randomUUID(), clienteId, usuarioId))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("tg_pedido_estado_inicial");
+	}
+
+	@Test
+	void unPedidoConfirmadoNoPuedePasarARechazado() {
+		Long pedidoId = insertarPedido(UUID.randomUUID());
+		jdbc.update("UPDATE pedido SET estado = 'CONFIRMADO' WHERE id = ?", pedidoId);
+
+		assertThatThrownBy(() -> jdbc.update("""
+				UPDATE pedido SET estado = 'RECHAZADO', motivo = 'Mercancía dañada en almacén' WHERE id = ?
+				""", pedidoId))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("tg_pedido_transicion");
+	}
+
+	@Test
+	void unPedidoConfirmadoNoPuedeVolverAPendiente() {
+		Long pedidoId = insertarPedido(UUID.randomUUID());
+		jdbc.update("UPDATE pedido SET estado = 'CONFIRMADO' WHERE id = ?", pedidoId);
+
+		assertThatThrownBy(() -> jdbc.update("UPDATE pedido SET estado = 'PENDIENTE_RESERVA' WHERE id = ?", pedidoId))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("tg_pedido_transicion");
+	}
+
+	@Test
+	void unPedidoRechazadoNoPuedePasarAConfirmado() {
+		Long pedidoId = insertarPedido(UUID.randomUUID());
+		jdbc.update("UPDATE pedido SET estado = 'RECHAZADO', motivo = 'Mercancía dañada' WHERE id = ?", pedidoId);
+
+		assertThatThrownBy(() -> jdbc.update("UPDATE pedido SET estado = 'CONFIRMADO', motivo = NULL WHERE id = ?",
+				pedidoId))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("tg_pedido_transicion");
+	}
+
+	@Test
+	void admiteActualizarUnPedidoConfirmadoSinCambiarSuEstado() {
+		Long pedidoId = insertarPedido(UUID.randomUUID());
+		jdbc.update("UPDATE pedido SET estado = 'CONFIRMADO' WHERE id = ?", pedidoId);
+
+		assertThatNoException().isThrownBy(() -> jdbc.update(
+				"UPDATE pedido SET estado = 'CONFIRMADO', fecha_ultimo_cambio = now() WHERE id = ?", pedidoId));
+	}
+
+	@Test
+	void elCodigoDelPedidoNoSeTruncaConMasDeCuatroCifras() {
+		String codigo = jdbc.queryForObject("""
+				INSERT INTO pedido (id, id_origen, cliente_id, creado_por)
+				OVERRIDING SYSTEM VALUE VALUES (12345, ?, ?, ?)
+				RETURNING codigo
+				""", String.class, UUID.randomUUID(), clienteId, usuarioId);
+
+		assertThat(codigo).isEqualTo("PED-12345");
+	}
+
 	// --- Líneas ---
 
 	// Un test por cada valor: tras un error, PostgreSQL aborta la transacción y la siguiente sentencia fallaría
@@ -200,6 +272,17 @@ class MigracionPedidosTest {
 				.hasMessageContaining("ck_reserva_estado");
 	}
 
+	@Test
+	void elCodigoDeLaReservaNoSeTruncaConMasDeCuatroCifras() {
+		Long lineaId = insertarLinea(insertarPedido(UUID.randomUUID()), 1, productoId, 10);
+
+		String codigo = jdbc.queryForObject("""
+				INSERT INTO reserva (id, linea_pedido_id) OVERRIDING SYSTEM VALUE VALUES (12345, ?) RETURNING codigo
+				""", String.class, lineaId);
+
+		assertThat(codigo).isEqualTo("RES-12345");
+	}
+
 	// --- Historial ---
 
 	@Test
@@ -215,7 +298,7 @@ class MigracionPedidosTest {
 	}
 
 	@Test
-	void rechazaUnaTransicionDesdeUnEstadoFinal() {
+	void elHistorialRechazaUnaTransicionDesdeUnEstadoFinal() {
 		Long pedidoId = insertarPedido(UUID.randomUUID());
 
 		assertThatThrownBy(() -> insertarTransicion(pedidoId, "CONFIRMADO", "RECHAZADO", "ALMACEN"))
@@ -224,10 +307,37 @@ class MigracionPedidosTest {
 	}
 
 	@Test
-	void rechazaCrearUnPedidoDirectamenteConfirmado() {
+	void elHistorialRechazaUnaCreacionDirectaEnConfirmado() {
 		Long pedidoId = insertarPedido(UUID.randomUUID());
 
-		assertThatThrownBy(() -> insertarTransicion(pedidoId, null, "CONFIRMADO", "ALMACEN"))
+		assertThatThrownBy(() -> insertarTransicion(pedidoId, null, "CONFIRMADO", "COMERCIAL"))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_transicion_permitida");
+	}
+
+	@Test
+	void elHistorialRechazaUnaCreacionConRolAlmacen() {
+		Long pedidoId = insertarPedido(UUID.randomUUID());
+
+		assertThatThrownBy(() -> insertarTransicion(pedidoId, null, "PENDIENTE_RESERVA", "ALMACEN"))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_transicion_permitida");
+	}
+
+	@Test
+	void elHistorialRechazaUnaConfirmacionConRolComercial() {
+		Long pedidoId = insertarPedido(UUID.randomUUID());
+
+		assertThatThrownBy(() -> insertarTransicion(pedidoId, "PENDIENTE_RESERVA", "CONFIRMADO", "COMERCIAL"))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_transicion_permitida");
+	}
+
+	@Test
+	void elHistorialRechazaUnRechazoConRolComercial() {
+		Long pedidoId = insertarPedido(UUID.randomUUID());
+
+		assertThatThrownBy(() -> insertarTransicion(pedidoId, "PENDIENTE_RESERVA", "RECHAZADO", "COMERCIAL"))
 				.isInstanceOf(DataIntegrityViolationException.class)
 				.hasMessageContaining("ck_transicion_permitida");
 	}
