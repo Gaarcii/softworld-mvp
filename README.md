@@ -31,7 +31,11 @@ el almacén reserva stock y el comercial ve el estado.
 cp .env.example .env
 ```
 
-Edita `.env` y pon tu propia contraseña en `POSTGRES_PASSWORD`.
+Edita `.env`:
+
+- `POSTGRES_PASSWORD`: pon tu propia contraseña.
+- `JWT_CLAVE`: pon el resultado de `openssl rand -base64 32` (en Windows, desde Git Bash). Sin ella, el backend no arranca.
+
 Si el puerto 5433 está ocupado en tu máquina, cambia `POSTGRES_PORT`.
 El `.env` no se sube nunca al repositorio.
 

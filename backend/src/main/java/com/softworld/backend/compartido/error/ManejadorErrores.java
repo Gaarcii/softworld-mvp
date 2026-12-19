@@ -8,8 +8,11 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,6 +26,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import com.softworld.backend.compartido.web.FiltroCorrelacion;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Convierte las excepciones de los controladores en respuestas Problem Details, RFC 9457 (D-08, contrato §8).
@@ -30,7 +34,8 @@ import jakarta.servlet.http.HttpServletRequest;
  * <p>Todas llevan {@code codigo} y {@code correlationId}. Spring elige siempre el método con la excepción más concreta,
  * así que {@link #errorInesperado} solo recibe las que no atiende ningún otro.
  *
- * <p>Los errores que saltan en los filtros de Spring Security no pasan por aquí: ocurren antes del controlador.
+ * <p>Los errores que saltan en los filtros de Spring Security ocurren antes del controlador: los envía aquí
+ * {@code ConfiguracionSeguridad}, del módulo {@code acceso}.
  */
 @RestControllerAdvice
 public class ManejadorErrores {
@@ -46,6 +51,30 @@ public class ManejadorErrores {
 			problema.setProperty(dato.getKey(), dato.getValue());
 		}
 		return problema;
+	}
+
+	/** Como cualquier error de negocio, pero con la cabecera que dice cuánto hay que esperar. */
+	@ExceptionHandler
+	ProblemDetail demasiadasPeticiones(DemasiadasPeticiones e, HttpServletRequest request,
+			HttpServletResponse response) {
+		response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(e.getSegundosDeEspera()));
+		return errorDeNegocio(e, request);
+	}
+
+	/** Sin token, o con uno falso o caducado. El motivo concreto no se cuenta. */
+	@ExceptionHandler(AuthenticationException.class)
+	ProblemDetail noAutenticado(HttpServletRequest request) {
+		return crearProblema(CodigoError.NO_AUTENTICADO, "Tu sesión no es válida o ha caducado. Vuelve a entrar.",
+				request);
+	}
+
+	/** El token es válido, pero su rol no permite la operación. Sin este método, sería un error inesperado (500). */
+	@ExceptionHandler(AccessDeniedException.class)
+	ProblemDetail accesoDenegado(HttpServletRequest request) {
+		log.warn("ACCESO_DENEGADO usuarioId={}", request.getRemoteUser());
+		return crearProblema(CodigoError.ACCESO_DENEGADO,
+				"Tu usuario no tiene permiso para esta operación. Si crees que es un error, contacta con administración.",
+				request);
 	}
 
 	/** El cuerpo se ha leído bien, pero algún campo no cumple las validaciones. */
