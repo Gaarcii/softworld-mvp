@@ -1,6 +1,7 @@
 package com.softworld.backend.clientes;
 
 import org.hibernate.annotations.Generated;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
