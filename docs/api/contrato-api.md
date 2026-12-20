@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | :---- | :---- |
-| Versión del contrato | v1 · versión 1.3 (cambios en el apartado 16) |
-| Fecha | 15/12/2026 · revisado el 17/12/2026 |
+| Versión del contrato | v1 · versión 1.4 (cambios en el apartado 16) |
+| Fecha | 15/12/2026 · revisado el 20/12/2026 |
 | Responsable | David García Torres (desarrollo y operación) |
 | Estado | Cerrado el 15/12/2026. Las decisiones del equipo que le afectan están en el apartado 15 |
 | Historias cubiertas | HU-01, HU-02 y HU-06 acotada (vertical slice). Seguimiento del pedido para roles internos (HU-03 parcial) |
@@ -287,7 +287,12 @@ Busca por nombre (contiene, sin distinguir mayúsculas) o por código exacto. Po
 }
 ```
 
-El rol COMERCIAL solo ve `disponible`. El rol ALMACEN ve además `stockFisico` y `stockRetenido`. La disponibilidad que devuelve esta consulta es orientativa: la validación que cuenta es la que hace `POST /pedidos` en la misma transacción en la que retiene el stock.
+Hay que indicar `q` o `ids`, pero no los dos; si no, `400 PARAMETRO_NO_VALIDO`. La respuesta va paginada en los dos casos, ordenada por descripción y, si coincide, por código.
+
+* `q` busca por descripción (contiene, sin distinguir mayúsculas) o por código exacto, con la misma regla de 2 caracteres que los clientes (7.3). Solo devuelve productos `ACTIVO`.  
+* `ids` admite entre 1 y 100 códigos. Devuelve también los `INACTIVO`, para que la PWA pueda avisar de que un producto del borrador ya no se puede pedir. Los códigos que no existen se omiten.
+
+El rol COMERCIAL solo ve `disponible`. El rol ALMACEN ve además `stockFisico` y `stockRetenido`; para COMERCIAL esos campos no aparecen en la respuesta. La disponibilidad que devuelve esta consulta es orientativa: la validación que cuenta es la que hace `POST /pedidos` en la misma transacción en la que retiene el stock.
 
 ### **7.5 Crear pedido (HU-01)**
 
@@ -619,3 +624,4 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.2 | 19/12/2026 | Login: `400` si faltan datos, longitud máxima de los campos y misma respuesta para una cuenta inactiva | 7 |
 | 1.2 | 19/12/2026 | Límite de accesos: cuenta también para usuarios que no existen y se pone a cero con un acceso correcto | 4.4 |
 | 1.3 | 19/12/2026 | Búsqueda de clientes: orden por nombre y código, y los espacios de los extremos no cuentan para el mínimo de 2 caracteres | 7.3 |
+| 1.4 | 20/12/2026 | Consulta de productos: `q` o `ids` (no los dos), hasta 100 códigos, orden, y qué pasa con los productos inactivos o que no existen | 7.4 |
