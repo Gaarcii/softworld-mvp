@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | :---- | :---- |
-| Versión del contrato | v1 · versión 1.1 (cambios en el apartado 16) |
+| Versión del contrato | v1 · versión 1.2 (cambios en el apartado 16) |
 | Fecha | 15/12/2026 · revisado el 17/12/2026 |
 | Responsable | David García Torres (desarrollo y operación) |
 | Estado | Cerrado el 15/12/2026. Las decisiones del equipo que le afectan están en el apartado 15 |
@@ -103,6 +103,8 @@ Los roles salen de la matriz de permisos de la Guía práctica UT4 (apartado 10)
 | :---- | :---- | :---- |
 | Intentos de acceso fallidos | 5 por cuenta en 15 minutos | `429 DEMASIADAS_PETICIONES`, con `Retry-After` |
 | Peticiones por usuario | 120 por minuto | `429 DEMASIADAS_PETICIONES`, con `Retry-After` |
+
+El límite de accesos también cuenta para usuarios que no existen, para no revelar qué cuentas hay. Mientras dura, se rechaza incluso la contraseña correcta. Un acceso correcto pone el contador a cero.
 
 Responden al riesgo «Abuso de API» (Documentación del cliente UT4, apartado 9).
 
@@ -218,7 +220,7 @@ La cola en IndexedDB sustituye a la base de datos local SQLite que nombraba REQ-
 
 | Contrato | Operación | Entrada | Salida | Error | Seguridad | Versión |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| Autenticación | `POST /auth/login` | usuario y contraseña | token, usuario y roles | 401, 429 | Pública, con límite de intentos | v1 |
+| Autenticación | `POST /auth/login` | usuario y contraseña | token, usuario y roles | 400, 401, 429 | Pública, con límite de intentos | v1 |
 | Autenticación | `GET /auth/yo` | token | usuario y roles | 401 | Autenticado | v1 |
 | Clientes | `GET /clientes?q=` | texto (nombre o código) | página de clientes | 400, 401, 403 | COMERCIAL, ADMINISTRACION, SOPORTE | v1 |
 | Clientes | `GET /clientes/{id}` | código | ficha del cliente | 401, 403, 404 | COMERCIAL, ADMINISTRACION, SOPORTE | v1 |
@@ -250,7 +252,7 @@ Respuesta `200`:
 }
 ```
 
-Con credenciales incorrectas responde `401 CREDENCIALES_INCORRECTAS`, sin decir si falla el usuario o la contraseña. La contraseña nunca aparece en logs ni en errores.
+Con credenciales incorrectas responde `401 CREDENCIALES_INCORRECTAS`, sin decir si falla el usuario o la contraseña. Una cuenta inactiva recibe la misma respuesta. `usuario` admite hasta 50 caracteres, sin distinguir mayúsculas, y `contrasena` hasta 72. La contraseña nunca aparece en logs ni en errores.
 
 **`GET /auth/yo`** devuelve el bloque `usuario` de la respuesta anterior. La PWA lo usa al arrancar para decidir qué pantallas mostrar.
 
@@ -614,3 +616,5 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.1 | 17/12/2026 | `X-Version-Cliente`: si falta, la petición no se rechaza en la v1; el log registra `desconocida` | 3 |
 | 1.1 | 17/12/2026 | Nuevos códigos `RECURSO_NO_ENCONTRADO` (404) y `METODO_NO_PERMITIDO` (405), para que todo error lleve `codigo` (PC-13) | 8 |
 | 1.1 | 17/12/2026 | `DATOS_NO_VALIDOS`: sin `errores[]` cuando el cuerpo no se puede leer, porque no se sabe qué campo falla | 8 |
+| 1.2 | 19/12/2026 | Login: `400` si faltan datos, longitud máxima de los campos y misma respuesta para una cuenta inactiva | 7 |
+| 1.2 | 19/12/2026 | Límite de accesos: cuenta también para usuarios que no existen y se pone a cero con un acceso correcto | 4.4 |

@@ -71,4 +71,7 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
   **Incidencia sin tabla en la v1** (solo en el modelo de la memoria y en los datos del prototipo de HU-04);
   `usuario.activo` como vigencia (supuesto S-40). Un trigger impide crear un pedido que no esté en `PENDIENTE_RESERVA` y
   cambiar un estado final; historial, reservas, stock y `version` los cuadra el servicio (pruebas pendientes de HU-01 y HU-02 en el ADR).
+- ADR-006: acceso con JWT firmado con HS256 (clave en `JWT_CLAVE`), contraseñas con BCrypt y límite de accesos fallidos en
+  memoria. Todo exige token salvo `POST /auth/login` y `GET /salud`; el rol se declara en cada operación con `@PreAuthorize`.
+  Riesgo aceptado: un usuario desactivado conserva su token hasta que caduca (30 minutos como máximo).
 - Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).
