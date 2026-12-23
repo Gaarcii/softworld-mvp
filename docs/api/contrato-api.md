@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | :---- | :---- |
-| Versión del contrato | v1 · versión 1.2 (cambios en el apartado 16) |
+| Versión del contrato | v1 · versión 1.3 (cambios en el apartado 16) |
 | Fecha | 15/12/2026 · revisado el 17/12/2026 |
 | Responsable | David García Torres (desarrollo y operación) |
 | Estado | Cerrado el 15/12/2026. Las decisiones del equipo que le afectan están en el apartado 15 |
@@ -260,7 +260,7 @@ Con credenciales incorrectas responde `401 CREDENCIALES_INCORRECTAS`, sin decir 
 
 **`GET /clientes?q=talleres&pagina=0&tamano=20`**
 
-Busca por nombre (contiene, sin distinguir mayúsculas) o por código exacto. Por defecto solo devuelve clientes `ACTIVO`. `q` necesita al menos 2 caracteres; si no, `400 PARAMETRO_NO_VALIDO`.
+Busca por nombre (contiene, sin distinguir mayúsculas) o por código exacto. Por defecto solo devuelve clientes `ACTIVO`. `q` necesita al menos 2 caracteres, sin contar los espacios del principio y del final; si no, `400 PARAMETRO_NO_VALIDO`. El resultado va ordenado por nombre y, si coincide, por código.
 
 ```json
 {
@@ -618,3 +618,4 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.1 | 17/12/2026 | `DATOS_NO_VALIDOS`: sin `errores[]` cuando el cuerpo no se puede leer, porque no se sabe qué campo falla | 8 |
 | 1.2 | 19/12/2026 | Login: `400` si faltan datos, longitud máxima de los campos y misma respuesta para una cuenta inactiva | 7 |
 | 1.2 | 19/12/2026 | Límite de accesos: cuenta también para usuarios que no existen y se pone a cero con un acceso correcto | 4.4 |
+| 1.3 | 19/12/2026 | Búsqueda de clientes: orden por nombre y código, y los espacios de los extremos no cuentan para el mínimo de 2 caracteres | 7.3 |
