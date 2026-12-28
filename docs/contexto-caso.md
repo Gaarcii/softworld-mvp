@@ -48,7 +48,8 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 - R4-08: flujo usable con teclado, texto al 200 %, contraste suficiente y errores comprensibles. El almacén conserva atajos de teclado.
 - R4-09: solo datos sintéticos, generados por un script versionado (60 clientes, 120 productos, 180 pedidos, 240 líneas,
   35 incidencias, 12 usuarios; casos de reconexión, conflicto, pedido repetido y stock insuficiente).
-  Alguien ajeno levanta el entorno siguiendo el README.
+  Hecho en `scripts/datos-sinteticos.sql` (casos en `scripts/README.md`), salvo las incidencias, que van con el prototipo de HU-04.
+  La contraseña de las cuentas se elige al cargarlo. Alguien ajeno levanta el entorno siguiendo el README.
 - R4-10: configuración fuera del código (`.env.example`), ningún secreto en el repo (incluida la clave de firma del JWT).
 - R4-11: artefacto construido una vez con versión semántica. La cola offline se activa con un interruptor en el
   **fichero de configuración de la PWA**, no en el backend.
