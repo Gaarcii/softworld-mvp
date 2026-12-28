@@ -80,6 +80,13 @@ class ManejadorErroresTest {
 				.andExpect(content().string(not(containsString("Exception"))));
 	}
 
+	@Test
+	void sinBaseDeDatosPideReintentarSinContarNadaInterno() throws Exception {
+		comprobarError(mvc.perform(get(RUTA + "/sin-base-de-datos")), 503, "SERVICIO_NO_DISPONIBLE")
+				.andExpect(header().string("Retry-After", "2"))
+				.andExpect(content().string(not(containsString("localhost:5433"))));
+	}
+
 	// --- Datos del cuerpo ---
 
 	@Test

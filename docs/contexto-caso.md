@@ -34,6 +34,7 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 ## Reglas críticas (detalle en el contrato)
 - Idempotencia de creación por `idOrigen` (UUID generado por la PWA), con restricción UNIQUE en la base de datos.
   Reenvío con el mismo idOrigen → 200 con el pedido existente, nunca un pedido nuevo (R4-01, REQ-03).
+  Es reenvío si coinciden usuario, cliente, productos y cantidades (contrato §9.1); si no, 409 `ID_ORIGEN_REUTILIZADO`.
 - El stock se retiene al crear el pedido, en la misma transacción (D-04). `disponible = stockFisico - stockRetenido`.
 - Las transiciones son acciones explícitas (`confirmar-reserva`, `rechazar-reserva`), idempotentes por estado y con
   bloqueo optimista (`version`) (D-06, D-07).
@@ -70,7 +71,7 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 - ADR-005: modelo físico de datos. `id` interno + `codigo` legible (`PED-0180`); `stock_retenido` como columna de `producto`;
   **Incidencia sin tabla en la v1** (solo en el modelo de la memoria y en los datos del prototipo de HU-04);
   `usuario.activo` como vigencia (supuesto S-40). Un trigger impide crear un pedido que no esté en `PENDIENTE_RESERVA` y
-  cambiar un estado final; historial, reservas, stock y `version` los cuadra el servicio (pruebas pendientes de HU-01 y HU-02 en el ADR).
+  cambiar un estado final; historial, reservas, stock y `version` los cuadra el servicio (pruebas de HU-01 hechas; las de HU-02, pendientes en el ADR).
 - ADR-006: acceso con JWT firmado con HS256 (clave en `JWT_CLAVE`), contraseñas con BCrypt y límite de accesos fallidos en
   memoria. Todo exige token salvo `POST /auth/login` y `GET /salud`; el rol se declara en cada operación con `@PreAuthorize`.
   Riesgo aceptado: un usuario desactivado conserva su token hasta que caduca (30 minutos como máximo).

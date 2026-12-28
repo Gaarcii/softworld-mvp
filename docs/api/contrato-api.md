@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | :---- | :---- |
-| Versión del contrato | v1 · versión 1.4 (cambios en el apartado 16) |
-| Fecha | 15/12/2026 · revisado el 20/12/2026 |
+| Versión del contrato | v1 · versión 1.5 (cambios en el apartado 16) |
+| Fecha | 15/12/2026 · revisado el 23/12/2026 |
 | Responsable | David García Torres (desarrollo y operación) |
 | Estado | Cerrado el 15/12/2026. Las decisiones del equipo que le afectan están en el apartado 15 |
 | Historias cubiertas | HU-01, HU-02 y HU-06 acotada (vertical slice). Seguimiento del pedido para roles internos (HU-03 parcial) |
@@ -310,13 +310,13 @@ El rol COMERCIAL solo ve `disponible`. El rol ALMACEN ve además `stockFisico` y
 }
 ```
 
-Validaciones, en este orden:
+`fechaCreacionCliente` es opcional; el resto de campos, obligatorios. Validaciones, en este orden:
 
 | N.º | Regla | Error si no se cumple |
 | :---- | :---- | :---- |
 | 1 | `idOrigen` es un UUID válido | `400 DATOS_NO_VALIDOS` |
 | 2 | Entre 1 y 50 líneas (supuesto S-37), sin repetir producto | `400 DATOS_NO_VALIDOS` |
-| 3 | Cada `cantidad` es un entero entre 1 y 9.999 | `400 DATOS_NO_VALIDOS` |
+| 3 | Cada `cantidad` es un entero entre 1 y 9.999. Un valor con decimales no se recorta: se rechaza | `400 DATOS_NO_VALIDOS` |
 | 4 | Si ya existe un pedido con ese `idOrigen`, del mismo usuario y con el mismo contenido | Respuesta `200` con el pedido existente (apartado 9.1) |
 | 5 | Si ya existe con ese `idOrigen` pero otro usuario o contenido distinto | `409 ID_ORIGEN_REUTILIZADO` |
 | 6 | El cliente existe y está `ACTIVO` | `422 CLIENTE_NO_VALIDO` |
@@ -462,6 +462,7 @@ Todos los errores llevan `type`, `title`, `status`, `detail`, `instance`, `codig
 * La PWA genera el `idOrigen` **una sola vez**, cuando el comercial pulsa «Guardar», y lo guarda junto al pedido en el dispositivo. Todos los reenvíos usan el mismo.  
 * La base de datos tiene una restricción de unicidad sobre `idOrigen`. Aunque dos peticiones iguales lleguen a la vez, solo una puede insertarse. La otra recibe el pedido ya creado.  
 * Un reenvío con el mismo `idOrigen` devuelve `200` y el pedido tal como está ahora (si el almacén ya lo confirmó, sale `CONFIRMADO`). No devuelve `201` otra vez, para que la PWA y las métricas distingan un pedido nuevo de un reenvío.  
+* «Mismo contenido» (7.5, reglas 4 y 5) es el mismo `clienteId` y los mismos productos con las mismas cantidades. No cuentan el orden de las líneas ni `fechaCreacionCliente`, que es informativa: rechazar un reenvío por eso dejaría en `CONFLICTO` un pedido que ya está registrado, y R4-01 pide devolver su estado. El pedido guardado no cambia.  
 * La retención de stock va en la misma transacción que la inserción. Dos pedidos simultáneos sobre el mismo producto no pueden dejar `disponible` por debajo de 0: la actualización del stock comprueba la cantidad en la propia sentencia o bloquea la fila del producto mientras dura la transacción.
 
 ### **9.2 Transiciones (evitar la doble confirmación)**
@@ -477,6 +478,7 @@ Todos los errores llevan `type`, `title`, `status`, `detail`, `instance`, `codig
 | Tiempo máximo de espera por petición | 10 s |
 | Reintentos automáticos | 3, a los 2, 4 y 8 s |
 | Qué se reintenta | Sin red, timeout, `429`, `500` y `503`. Nunca `400`, `403`, `404`, `409` ni `422` |
+| Espera máxima en el servidor | 3 s para conectar con la base de datos y 3 s para una fila bloqueada. Después responde `503` con `Retry-After: 2`. Es menos que los 10 s de la PWA, para que reciba la respuesta y no un timeout |
 | Tras agotar los reintentos | El pedido queda en sincronización `PENDIENTE` y se vuelve a intentar al recuperar la conexión o al abrir la app |
 
 ### **9.4 Aplicación a la incidencia DEF-DAM-01**
@@ -625,3 +627,6 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.2 | 19/12/2026 | Límite de accesos: cuenta también para usuarios que no existen y se pone a cero con un acceso correcto | 4.4 |
 | 1.3 | 19/12/2026 | Búsqueda de clientes: orden por nombre y código, y los espacios de los extremos no cuentan para el mínimo de 2 caracteres | 7.3 |
 | 1.4 | 20/12/2026 | Consulta de productos: `q` o `ids` (no los dos), hasta 100 códigos, orden, y qué pasa con los productos inactivos o que no existen | 7.4 |
+| 1.5 | 20/12/2026 | Crear pedido: qué es «mismo contenido» en un reenvío (cliente, productos y cantidades) | 9.1 |
+| 1.5 | 20/12/2026 | Crear pedido: `fechaCreacionCliente` es opcional, y una `cantidad` con decimales se rechaza en lugar de recortarse | 7.5 |
+| 1.5 | 23/12/2026 | `503`: cuánto espera el servidor antes de responderlo y valor de `Retry-After` | 9.3 |

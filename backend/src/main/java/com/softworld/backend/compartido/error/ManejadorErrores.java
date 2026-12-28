@@ -8,11 +8,15 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -41,6 +45,9 @@ import jakarta.servlet.http.HttpServletResponse;
 public class ManejadorErrores {
 
 	private static final Logger log = LoggerFactory.getLogger(ManejadorErrores.class);
+
+	/** Coincide con la primera espera de la PWA (contrato §9.3, S-38). */
+	private static final String SEGUNDOS_PARA_REINTENTAR = "2";
 
 	/** Errores previstos en el contrato que lanza cualquier módulo. */
 	@ExceptionHandler
@@ -115,6 +122,19 @@ public class ManejadorErrores {
 	ProblemDetail metodoNoPermitido(HttpServletRequest request) {
 		return crearProblema(CodigoError.METODO_NO_PERMITIDO,
 				"Esta operación no está disponible en esta dirección.", request);
+	}
+
+	/**
+	 * La base de datos no responde, o una fila sigue bloqueada pasado el tiempo máximo. Es un fallo pasajero: la PWA
+	 * reintenta con el mismo {@code idOrigen}.
+	 */
+	@ExceptionHandler({ CannotCreateTransactionException.class, DataAccessResourceFailureException.class,
+			PessimisticLockingFailureException.class, QueryTimeoutException.class })
+	ProblemDetail servicioNoDisponible(Exception e, HttpServletRequest request, HttpServletResponse response) {
+		log.error("SERVICIO_NO_DISPONIBLE", e);
+		response.setHeader(HttpHeaders.RETRY_AFTER, SEGUNDOS_PARA_REINTENTAR);
+		return crearProblema(CodigoError.SERVICIO_NO_DISPONIBLE,
+				"El servicio no responde en este momento. Espera unos segundos y vuelve a intentarlo.", request);
 	}
 
 	/** Fallos no previstos: el detalle queda en el log y nunca sale en la respuesta. */
