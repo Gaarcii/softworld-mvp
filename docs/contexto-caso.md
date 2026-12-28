@@ -75,4 +75,6 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 - ADR-006: acceso con JWT firmado con HS256 (clave en `JWT_CLAVE`), contraseñas con BCrypt y límite de accesos fallidos en
   memoria. Todo exige token salvo `POST /auth/login` y `GET /salud`; el rol se declara en cada operación con `@PreAuthorize`.
   Riesgo aceptado: un usuario desactivado conserva su token hasta que caduca (30 minutos como máximo).
+- ADR-007: la PWA y la API comparten origen (`/api/v1`; en desarrollo, proxy de `ng serve`). El token vive en memoria: al recargar
+  se vuelve a entrar. Pantallas y roles, en `frontend/src/app/nucleo/secciones.ts`; las peticiones pasan por un interceptor.
 - Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).

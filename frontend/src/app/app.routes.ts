@@ -1,3 +1,43 @@
 import { Routes } from '@angular/router';
+import { exigeRol, exigeSesion, exigeSinSesion, redirigeAInicio } from './nucleo/guardas';
+import { SECCIONES, Seccion } from './nucleo/secciones';
+import { EnConstruccion } from './paginas/en-construccion';
 
-export const routes: Routes = [];
+/** Lo que comparten todas las rutas de una sección: dirección, título y roles. */
+const ruta = (seccion: Seccion) => ({
+  path: seccion.ruta,
+  title: seccion.titulo,
+  canActivate: [exigeRol(seccion)],
+});
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: redirigeAInicio },
+  {
+    path: 'acceso',
+    title: 'Entrar',
+    canActivate: [exigeSinSesion],
+    loadComponent: () => import('./acceso/acceso').then((m) => m.Acceso),
+  },
+  {
+    path: '',
+    canActivate: [exigeSesion],
+    loadComponent: () => import('./marco/marco').then((m) => m.Marco),
+    children: [
+      { ...ruta(SECCIONES.bandeja), component: EnConstruccion },
+      { ...ruta(SECCIONES.clientes), component: EnConstruccion },
+      { ...ruta(SECCIONES.nuevoPedido), component: EnConstruccion },
+      { ...ruta(SECCIONES.pedidos), component: EnConstruccion },
+      { ...ruta(SECCIONES.metricas), component: EnConstruccion },
+      {
+        path: 'sin-permiso',
+        title: 'Sin acceso',
+        loadComponent: () => import('./paginas/sin-permiso').then((m) => m.SinPermiso),
+      },
+      {
+        path: '**',
+        title: 'Página no encontrada',
+        loadComponent: () => import('./paginas/no-encontrada').then((m) => m.NoEncontrada),
+      },
+    ],
+  },
+];

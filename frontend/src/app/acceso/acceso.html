@@ -1,0 +1,54 @@
+<main>
+  <h1>Entrar en SoftWorld</h1>
+
+  <div class="avisos" role="alert">
+    @if (aviso()) {
+      <p class="aviso aviso-error">{{ aviso() }}</p>
+    } @else if (caducada()) {
+      <p class="aviso">Tu sesión ha caducado. Vuelve a entrar para continuar.</p>
+    }
+  </div>
+
+  <form [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
+    <div class="campo">
+      <label for="usuario">Usuario</label>
+      <input
+        #usuario
+        id="usuario"
+        type="text"
+        formControlName="usuario"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-required="true"
+        [attr.aria-invalid]="errores().usuario ? true : null"
+        [attr.aria-describedby]="errores().usuario ? 'usuario-error' : null"
+      />
+      @if (errores().usuario; as mensaje) {
+        <p class="campo-error" id="usuario-error">{{ mensaje }}</p>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="contrasena">Contraseña</label>
+      <input
+        #contrasena
+        id="contrasena"
+        type="password"
+        formControlName="contrasena"
+        autocomplete="current-password"
+        aria-required="true"
+        [attr.aria-invalid]="errores().contrasena ? true : null"
+        [attr.aria-describedby]="errores().contrasena ? 'contrasena-error' : null"
+      />
+      @if (errores().contrasena; as mensaje) {
+        <p class="campo-error" id="contrasena-error">{{ mensaje }}</p>
+      }
+    </div>
+
+    <!-- aria-disabled y no disabled: un botón desactivado pierde el foco y el teclado se queda sin sitio. -->
+    <button type="submit" class="boton" [attr.aria-disabled]="enviando() ? true : null">
+      {{ enviando() ? 'Entrando…' : 'Entrar' }}
+    </button>
+  </form>
+</main>
