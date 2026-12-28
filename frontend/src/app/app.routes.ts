@@ -24,7 +24,16 @@ export const routes: Routes = [
     loadComponent: () => import('./marco/marco').then((m) => m.Marco),
     children: [
       { ...ruta(SECCIONES.bandeja), component: EnConstruccion },
-      { ...ruta(SECCIONES.clientes), component: EnConstruccion },
+      {
+        ...ruta(SECCIONES.clientes),
+        loadComponent: () => import('./clientes/busqueda-clientes').then((m) => m.BusquedaClientes),
+      },
+      {
+        ...ruta(SECCIONES.clientes),
+        path: 'clientes/:id',
+        title: 'Ficha de cliente',
+        loadComponent: () => import('./clientes/ficha-cliente').then((m) => m.FichaCliente),
+      },
       { ...ruta(SECCIONES.nuevoPedido), component: EnConstruccion },
       { ...ruta(SECCIONES.pedidos), component: EnConstruccion },
       { ...ruta(SECCIONES.metricas), component: EnConstruccion },
