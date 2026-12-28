@@ -14,7 +14,7 @@ el almacén reserva stock y el comercial ve el estado.
 | `frontend/` | PWA · Angular |
 | `docs/adr/` | Registro de decisiones de arquitectura |
 | `docs/contexto-caso.md` | Contexto del caso y requisitos |
-| `scripts/` | Generación de datos sintéticos |
+| `scripts/` | Datos sintéticos: carga, usuarios y casos preparados (`scripts/README.md`) |
 
 ## Requisitos previos
 
@@ -58,6 +58,18 @@ cd backend
 
 También se puede arrancar `BackendApplication` desde IntelliJ.
 La API queda en http://localhost:8080. El backend lee el mismo `.env` de la raíz.
+
+### Datos de prueba
+
+Con el backend arrancado al menos una vez (es quien crea las tablas), desde la raíz:
+
+```bash
+docker compose cp scripts/datos-sinteticos.sql postgres:datos-sinteticos.sql
+docker compose exec postgres sh -c 'psql -q -U $POSTGRES_USER -d $POSTGRES_DB -v contrasena=elige-una -f datos-sinteticos.sql'
+```
+
+Cambia `elige-una` por tu contraseña para las cuentas de prueba (mínimo 8 caracteres).
+Usuarios, casos preparados y cómo volver al estado inicial: [`scripts/README.md`](scripts/README.md).
 
 ### Pruebas del backend
 

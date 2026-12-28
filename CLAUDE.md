@@ -12,7 +12,7 @@ Monorepo del MVP de SoftWorld (Proyecto Intermodular DAM), recién generado a pa
 - `docs/contexto-caso.md`: contexto del caso, estados, reglas críticas, tecnologías y decisiones.
 - `docs/api/contrato-api.md`: contrato de la API v1, la fuente de verdad técnica del backend y de la PWA.
 - `docs/plan-trabajo-ut4-ut5.md`: alcance, calendario y reparto de tareas.
-- `scripts/`: vacío por ahora.
+- `scripts/`: `datos-sinteticos.sql` (R4-09), con sus usuarios y casos en `scripts/README.md`. Si una migración cambia las tablas, actualízalo.
 
 Los comentarios de `.gitignore` hacen referencia a requisitos con identificadores tipo `R4-10`; respeta esa nomenclatura si aparece en otros sitios.
 
