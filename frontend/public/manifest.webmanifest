@@ -1,6 +1,7 @@
 {
-  "name": "frontend",
-  "short_name": "frontend",
+  "name": "SoftWorld · Pedidos",
+  "short_name": "SoftWorld",
+  "lang": "es",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

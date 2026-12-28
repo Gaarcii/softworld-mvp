@@ -84,7 +84,23 @@ ni la base de datos de `docker compose`: el contenedor de pruebas se crea y se b
 
 ### 4. Frontend
 
-_Pendiente._
+Con el backend en marcha, en otra terminal:
+
+```bash
+cd frontend
+npm install              # solo la primera vez o si cambian las dependencias
+npm start
+```
+
+La aplicación queda en http://localhost:4200 y reenvía `/api` al backend (`proxy.conf.json`).
+Para entrar, usa una de las cuentas de prueba (`comercial03`, `almacen01`…) con la contraseña que elegiste al cargar los datos.
+
+### Pruebas del frontend
+
+```bash
+cd frontend
+npm test -- --watch=false
+```
 
 ## Equipo
 

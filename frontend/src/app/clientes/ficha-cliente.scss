@@ -1,0 +1,23 @@
+a {
+  color: var(--primario);
+}
+
+dl {
+  margin: 0;
+  padding: 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}

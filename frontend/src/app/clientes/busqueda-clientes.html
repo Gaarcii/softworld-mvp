@@ -1,0 +1,73 @@
+<h1>Clientes</h1>
+
+<form role="search" (submit)="buscar($event)" novalidate>
+  <div class="campo">
+    <label for="q">Nombre o código del cliente</label>
+    <input
+      #campo
+      id="q"
+      type="search"
+      autocomplete="off"
+      [value]="texto()"
+      (input)="texto.set(campo.value)"
+      [attr.aria-invalid]="errorTexto() ? true : null"
+      [attr.aria-describedby]="errorTexto() ? 'q-error' : null"
+    />
+    @if (errorTexto(); as mensaje) {
+      <p class="campo-error" id="q-error">{{ mensaje }}</p>
+    }
+  </div>
+  <button type="submit" class="boton">Buscar</button>
+</form>
+
+<div role="alert">
+  @if (problema(); as p) {
+    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+  }
+</div>
+@if (problema()) {
+  <button type="button" class="boton boton-secundario" (click)="clientes.reload()">
+    Reintentar
+  </button>
+}
+
+<!-- Siempre en la página: un lector de pantalla solo anuncia los cambios de una región que ya existía. -->
+<p #estado role="status" tabindex="-1">{{ resumen() }}</p>
+
+@if (clientes.hasValue()) {
+  @let resultado = clientes.value();
+  @if (resultado.contenido.length > 0) {
+    <ul class="resultados">
+      @for (cliente of resultado.contenido; track cliente.id) {
+        <li>
+          <a [routerLink]="['/clientes', cliente.id]" queryParamsHandling="preserve">
+            <span class="nombre">{{ cliente.nombre }}</span>
+            <span>{{ cliente.id }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+  @if (resultado.totalPaginas > 1) {
+    <nav class="paginas" aria-label="Páginas de resultados">
+      @if (resultado.pagina > 0) {
+        <button
+          type="button"
+          class="boton boton-secundario"
+          (click)="irAPagina(resultado.pagina - 1)"
+        >
+          Anterior
+        </button>
+      }
+      @if (resultado.pagina + 1 < resultado.totalPaginas) {
+        <button
+          type="button"
+          class="boton boton-secundario"
+          (click)="irAPagina(resultado.pagina + 1)"
+        >
+          Siguiente
+        </button>
+      }
+    </nav>
+  }
+}

@@ -1,0 +1,48 @@
+<!-- Conserva los parámetros de la URL, que son la búsqueda de la que se viene. -->
+<p><a routerLink="/clientes" queryParamsHandling="preserve">Volver a la búsqueda</a></p>
+
+<h1>{{ cliente.hasValue() ? cliente.value().nombre : 'Ficha de cliente' }}</h1>
+
+<p role="status">{{ cliente.isLoading() ? 'Cargando la ficha…' : '' }}</p>
+
+<div role="alert">
+  @if (problema(); as p) {
+    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+  }
+</div>
+@if (problema(); as p) {
+  @if (p.codigo !== 'CLIENTE_NO_ENCONTRADO') {
+    <button type="button" class="boton boton-secundario" (click)="cliente.reload()">
+      Reintentar
+    </button>
+  }
+}
+
+@if (cliente.hasValue()) {
+  @let ficha = cliente.value();
+  @if (ficha.estado === 'INACTIVO') {
+    <p class="aviso">Este cliente está inactivo: no se le pueden hacer pedidos.</p>
+  }
+  <dl>
+    <dt>Código</dt>
+    <dd>{{ ficha.id }}</dd>
+    <dt>Estado</dt>
+    <dd>{{ ficha.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}</dd>
+    <dt>Teléfono</dt>
+    <dd>
+      @if (ficha.contacto.telefono; as telefono) {
+        <a [href]="'tel:' + telefono">{{ telefono }}</a>
+      } @else {
+        Sin teléfono
+      }
+    </dd>
+    <dt>Correo</dt>
+    <dd>
+      @if (ficha.contacto.email; as email) {
+        <a [href]="'mailto:' + email">{{ email }}</a>
+      } @else {
+        Sin correo
+      }
+    </dd>
+  </dl>
+}

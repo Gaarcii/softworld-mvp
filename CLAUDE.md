@@ -71,6 +71,9 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 
 ### Frontend
 - Arranque standalone: `src/main.ts` → `app.config.ts` (router + service worker) → componente `App`. Rutas en `app.routes.ts`.
+- `src/app/nucleo/` (ADR-007): sesión, interceptor de la API, guardas, `aProblema()` para los errores y `secciones.ts` (menú y roles).
+  Una pantalla nueva sustituye a `EnConstruccion` en `app.routes.ts`. En los tests, `src/app/pruebas.ts` monta la app con un servidor simulado.
+- `ng serve` reenvía `/api` a `localhost:8080` (`proxy.conf.json`).
 - PWA: `@angular/service-worker` registrado solo fuera de dev mode (`ngsw-config.json`, `public/manifest.webmanifest`, iconos en `public/icons/`). Para probar el SW hay que usar un build de producción servido estáticamente, no `ng serve`.
 - Los componentes nuevos se generan con SCSS y prefijo `app`. Presupuestos de producción: 500 kB aviso / 1 MB error inicial; 4 kB / 8 kB por estilo de componente.
 - TypeScript estricto en plantillas e inyección (`strictInjectionParameters`, `strictInputAccessModifiers`, `noPropertyAccessFromIndexSignature`).
