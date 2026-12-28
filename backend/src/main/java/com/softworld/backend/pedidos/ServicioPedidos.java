@@ -131,7 +131,7 @@ class ServicioPedidos {
         transiciones.save(new Transicion(pedido.getId(), null, pedido.getEstado(), usuarioId, Rol.COMERCIAL,
                 pedido.getFechaRegistro(), null, UUID.fromString(MDC.get(FiltroCorrelacion.MDC_CORRELATION_ID))));
 
-        return aRespuesta(pedido, cliente, encontrados, codigoUsuario);
+        return PedidoCompleto.de(pedido, cliente, encontrados, codigoUsuario);
     }
 
     private void retenerStock(PeticionPedido peticion, Map<String, Long> idPorCodigo, String codigoUsuario) {
@@ -178,7 +178,7 @@ class ServicioPedidos {
             throw new ErrorDeNegocio(CodigoError.ID_ORIGEN_REUTILIZADO,
                     "Este envío no coincide con el pedido que ya se registró. Avisa a soporte para que lo revise.");
         }
-        return aRespuesta(pedido, mismoCliente.get(), encontrados, codigoUsuario);
+        return PedidoCompleto.de(pedido, mismoCliente.get(), encontrados, codigoUsuario);
     }
 
     private static boolean tieneLasMismasLineas(Pedido pedido, PeticionPedido peticion,
@@ -210,28 +210,6 @@ class ServicioPedidos {
 
     private static Map<String, Long> agruparIdPorCodigo(List<ProductoParaPedido> encontrados) {
         return encontrados.stream().collect(Collectors.toMap(ProductoParaPedido::codigo, ProductoParaPedido::id));
-    }
-
-    /**
-     * Cambia los ids internos por códigos públicos (ADR-005).
-     */
-    private static PedidoCompleto aRespuesta(Pedido pedido, ClienteParaPedido cliente,
-                                             List<ProductoParaPedido> encontrados, String codigoUsuario) {
-        Map<Long, String> codigoPorId = encontrados.stream()
-                .collect(Collectors.toMap(ProductoParaPedido::id, ProductoParaPedido::codigo));
-
-        List<PedidoCompleto.Linea> lineas = pedido.getLineas().stream()
-                .map(linea -> {
-                    Reserva reserva = linea.getReserva();
-                    return new PedidoCompleto.Linea(linea.getNumero(), codigoPorId.get(linea.getProductoId()),
-                            linea.getCantidad(),
-                            new PedidoCompleto.ReservaDeLinea(reserva.getCodigo(), reserva.getEstado()));
-                })
-                .toList();
-
-        return new PedidoCompleto(pedido.getCodigo(), pedido.getIdOrigen(), cliente.codigo(), cliente.nombre(),
-                pedido.getEstado(), lineas, codigoUsuario, pedido.getFechaCreacionCliente(), pedido.getFechaRegistro(),
-                pedido.getFechaUltimoCambio(), pedido.getMotivo(), pedido.getVersion());
     }
 
 }

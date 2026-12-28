@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | :---- | :---- |
-| Versión del contrato | v1 · versión 1.5 (cambios en el apartado 16) |
-| Fecha | 15/12/2026 · revisado el 23/12/2026 |
+| Versión del contrato | v1 · versión 1.6 (cambios en el apartado 16) |
+| Fecha | 15/12/2026 · revisado el 28/12/2026 |
 | Responsable | David García Torres (desarrollo y operación) |
 | Estado | Cerrado el 15/12/2026. Las decisiones del equipo que le afectan están en el apartado 15 |
 | Historias cubiertas | HU-01, HU-02 y HU-06 acotada (vertical slice). Seguimiento del pedido para roles internos (HU-03 parcial) |
@@ -368,15 +368,17 @@ Error `409 STOCK_INSUFICIENTE`:
 | Filtro | Uso |
 | :---- | :---- |
 | `estado` | Bandeja del almacén (HU-02): `PENDIENTE_RESERVA`, ordenada del más antiguo al más reciente |
-| `clienteId` | Pedidos de un cliente |
+| `clienteId` | Pedidos de un cliente. Si el cliente no existe, la lista sale vacía |
 | `idOrigen` | Para que la PWA compruebe si un pedido llegó sin reenviarlo |
-| `desde`, `hasta` | Rango de `fechaRegistro` |
+| `desde`, `hasta` | Rango de `fechaRegistro`. `desde` está incluido y `hasta` no, así dos rangos seguidos no repiten pedidos. `desde` tiene que ser anterior a `hasta`; si no, `400 PARAMETRO_NO_VALIDO` |
 
-Un comercial solo recibe sus pedidos, aunque no lo pida en el filtro. La lista devuelve un resumen por pedido (`id`, `clienteId`, `clienteNombre`, `estado`, número de líneas, `fechaRegistro`). El detalle completo está en `GET /pedidos/{id}`.
+Un comercial solo recibe sus pedidos, aunque no lo pida en el filtro. La lista devuelve un resumen por pedido (`id`, `clienteId`, `clienteNombre`, `estado`, `numeroLineas`, `fechaRegistro`). El detalle completo está en `GET /pedidos/{id}`.
+
+Los filtros son opcionales y se combinan: el pedido tiene que cumplir todos. Salvo en la bandeja del almacén, el orden es del más reciente al más antiguo. Un usuario con varios roles ve lo que permita el más amplio.
 
 **`GET /pedidos/{id}`** devuelve el pedido completo, con el mismo formato que la respuesta de creación. Objetivo de respuesta: menos de 3 s en el percentil 95, con 12 usuarios simultáneos (aceptación de REQ-08 y supuesto S-39).
 
-**`GET /pedidos/{id}/historial`** (HU-03, seguimiento)
+**`GET /pedidos/{id}/historial`** (HU-03, seguimiento). Del cambio más antiguo al más reciente. `motivo` solo aparece si lo hay.
 
 ```json
 [
@@ -630,3 +632,5 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.5 | 20/12/2026 | Crear pedido: qué es «mismo contenido» en un reenvío (cliente, productos y cantidades) | 9.1 |
 | 1.5 | 20/12/2026 | Crear pedido: `fechaCreacionCliente` es opcional, y una `cantidad` con decimales se rechaza en lugar de recortarse | 7.5 |
 | 1.5 | 23/12/2026 | `503`: cuánto espera el servidor antes de responderlo y valor de `Retry-After` | 9.3 |
+| 1.6 | 28/12/2026 | Lista de pedidos: orden general, extremos del rango de fechas, combinación de filtros, cliente inexistente y nombre del campo `numeroLineas` | 7.6 |
+| 1.6 | 28/12/2026 | Consulta con varios roles: manda el más amplio | 7.6 |
