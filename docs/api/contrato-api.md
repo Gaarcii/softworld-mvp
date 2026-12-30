@@ -202,14 +202,16 @@ Este estado no viaja en la API ni se guarda en el servidor. Lo calcula la PWA a 
 | :---- | :---- | :---- |
 | `PENDIENTE` | El pedido está guardado en el dispositivo y el servidor todavía no ha respondido con éxito: sin red, timeout, `5xx`, `429` o `401` | Lo reintenta con el **mismo** `idOrigen` (apartado 9.3) |
 | `COMPLETADO` | El servidor respondió `201` o `200` | Muestra el estado del pedido que devuelve el servidor y la hora de `fechaRegistro` |
-| `CONFLICTO` | El servidor respondió `409` o `422` | No reintenta. Explica el problema con el mensaje del error y deja que el comercial corrija y envíe un pedido **nuevo**, con otro `idOrigen` |
+| `CONFLICTO` | El servidor respondió `409` o `422` (o `400`, `403` o `404`, que tampoco se reintentan) | No reintenta. Explica el problema con el mensaje del error y deja que el comercial corrija y envíe un pedido **nuevo**, con otro `idOrigen` |
 
 HU-06 entra en el MVP de forma acotada: cubre la excepción que la UT1 definió para el flujo, «pérdida de conexión durante el registro» (UT1, apartado 8.1).
 
 * Si no hay red al guardar, el pedido queda en una cola en IndexedDB con estado de sincronización `PENDIENTE`. La PWA lo envía sola al recuperar la conexión o al abrir la app, siempre con el mismo `idOrigen`.  
 * Para crear un pedido sin red, el cliente y los productos tienen que haberse consultado antes con conexión. La PWA guarda en el dispositivo solo lo consultado en la sesión, no el catálogo completo.  
 * La disponibilidad no se puede validar sin conexión. Se valida al sincronizar y, si ya no hay stock, el pedido pasa a `CONFLICTO` con el mensaje de `STOCK_INSUFICIENTE`. La pantalla avisa al guardar sin red de que el pedido aún no tiene stock confirmado.  
-* La cola se activa con un interruptor en el fichero de configuración de la PWA, que se puede cambiar sin generar otra versión (R4-11). Con el interruptor apagado, guardar sin red muestra un error y no se guarda nada.  
+* La cola se activa con un interruptor en el fichero de configuración de la PWA, que se puede cambiar sin generar otra versión (R4-11). Con el interruptor apagado, guardar sin red muestra un error y el pedido no pasa a la cola ni se envía solo: se queda como borrador, con su `idOrigen`, para reenviarlo a mano.  
+* El pedido y su `idOrigen` se guardan en el dispositivo **antes** de enviarlo, con el interruptor encendido o apagado. Si la app se cierra sin respuesta, al volver a entrar se reenvía ese pedido y no se crea otro (INC-01).  
+* La cola es de cada usuario: un pedido solo se envía con la sesión de quien lo creó.  
 * Trabajar una jornada entera sin conexión, con el catálogo completo en el dispositivo, queda fuera (apartado 14).
 
 La cola en IndexedDB sustituye a la base de datos local SQLite que nombraba REQ-09, pensada para una app Android.
@@ -481,7 +483,7 @@ Todos los errores llevan `type`, `title`, `status`, `detail`, `instance`, `codig
 | Reintentos automáticos | 3, a los 2, 4 y 8 s |
 | Qué se reintenta | Sin red, timeout, `429`, `500` y `503`. Nunca `400`, `403`, `404`, `409` ni `422` |
 | Espera máxima en el servidor | 3 s para conectar con la base de datos y 3 s para una fila bloqueada. Después responde `503` con `Retry-After: 2`. Es menos que los 10 s de la PWA, para que reciba la respuesta y no un timeout |
-| Tras agotar los reintentos | El pedido queda en sincronización `PENDIENTE` y se vuelve a intentar al recuperar la conexión o al abrir la app |
+| Tras agotar los reintentos | El pedido queda en sincronización `PENDIENTE` y se vuelve a intentar al recuperar la conexión, al volver a la app o al entrar. También se puede pulsar «Enviar ahora» |
 
 Mientras no se sepa si un pedido enviado llegó, la PWA no deja modificarlo: con otro contenido ya no sería un reenvío (9.1). Solo se puede reenviar igual, con el mismo `idOrigen` y el mismo `X-Correlation-Id`, o descartarlo.
 
@@ -637,3 +639,4 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.6 | 28/12/2026 | Lista de pedidos: orden general, extremos del rango de fechas, combinación de filtros, cliente inexistente y nombre del campo `numeroLineas` | 7.6 |
 | 1.6 | 28/12/2026 | Consulta con varios roles: manda el más amplio | 7.6 |
 | 1.7 | 30/12/2026 | PWA: un pedido enviado y sin respuesta definitiva no se puede modificar, solo reenviar o descartar | 9.3 |
+| 1.8 | 30/12/2026 | PWA: el `idOrigen` se guarda antes de enviar; qué pasa con el interruptor apagado; cola por usuario; `400`, `403` y `404` cuentan como `CONFLICTO` | 6.3 |

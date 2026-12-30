@@ -31,3 +31,12 @@ ante un cierre inesperado) se mantiene. Se anota en el registro de coherencia de
 - (−) IndexedDB tiene límites de almacenamiento que dependen del navegador. Aceptable: solo guarda borradores y la cola.
 - (−) El service worker no funciona con `ng serve`: las pruebas offline exigen un build de producción servido como estático.
 - Orden de implementación: primero el `POST /pedidos` idempotente (servidor) y después la cola offline (cliente).
+
+## Cómo queda implementado (30/12/2026)
+- Una base de datos `softworld` con tres almacenes: `borradores` (uno por usuario), `cola` (por `idOrigen`) y `ajustes`
+  (la última configuración leída). Sin librerías: `frontend/src/app/nucleo/almacen.ts`.
+- El paso del borrador a la cola va en una sola transacción: el pedido nunca queda en los dos sitios ni en ninguno.
+- Se guarda el nombre del cliente, pero nunca su contacto ni el token. Un pedido enviado se borra del dispositivo.
+- El interruptor de la cola es `colaSinConexion`, en `frontend/public/config.json`. El service worker no lo guarda, para
+  poder cambiarlo en el servidor sin generar otra versión (R4-11). Sin red vale el último valor leído.
+- Lo consultado para pedir sin red (contrato §6.3) vive en memoria: tras recargar sin conexión no se puede entrar (ADR-007).

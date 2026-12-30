@@ -12,8 +12,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ResumenCliente } from '../clientes/cliente';
-import { BorradorPedido, errorDeCantidad, LineaBorrador, MAXIMO_LINEAS } from './borrador-pedido';
+import { BorradorPedido, errorDeCantidad, MAXIMO_LINEAS } from './borrador-pedido';
 import { Buscador } from './buscador';
+import { PedidoEnCola } from './cola-pedidos';
+import { LineaBorrador } from './envio-pedidos';
 import { NOMBRE_ESTADO } from './pedido';
 import { Producto } from './producto';
 
@@ -40,13 +42,18 @@ export class NuevoPedido {
     this.revisado() && this.borrador.lineas().length === 0 ? 'Añade al menos un producto' : '',
   );
 
+  /** Cambia cuando el pedido se registra, pasa a la cola o entra en conflicto, pero no con cada reintento. */
+  private readonly resultado = computed(
+    () => this.borrador.registrado()?.id ?? this.borrador.enCola()?.sincronizacion,
+  );
+
   private readonly buscadorClientes = viewChild<Buscador<ResumenCliente>>('clientes');
   private readonly buscadorProductos = viewChild<Buscador<Producto>>('productos');
 
   constructor() {
-    // Al registrarse, el formulario desaparece y el foco va al resultado para que se lea (R4-08).
+    // Al guardar, el formulario desaparece y el foco va al resultado para que se lea (R4-08).
     effect(() => {
-      if (this.borrador.registrado()) {
+      if (this.resultado()) {
         this.trasPintar(() => this.enfocar('resultado'));
       }
     });
@@ -124,7 +131,12 @@ export class NuevoPedido {
       }
       this.revisado.set(false);
     }
-    this.borrador.guardar();
+    void this.borrador.guardar();
+  }
+
+  protected async corregir(pedido: PedidoEnCola): Promise<void> {
+    await this.borrador.corregir(pedido);
+    this.trasPintar(() => this.enfocar('titulo-lineas'));
   }
 
   protected empezarOtro(): void {

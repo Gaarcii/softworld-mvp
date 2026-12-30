@@ -2,7 +2,9 @@ import { httpResource } from '@angular/common/http';
 import {
   Component,
   computed,
+  effect,
   ElementRef,
+  inject,
   input,
   linkedSignal,
   output,
@@ -10,8 +12,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { API } from '../nucleo/api';
+import { Configuracion } from '../nucleo/configuracion';
 import { Pagina } from '../nucleo/pagina';
 import { aProblema } from '../nucleo/problema';
+import { Consultado, Recurso } from './consultado';
 
 const MINIMO_CARACTERES = 2;
 
@@ -26,8 +30,11 @@ const MINIMO_CARACTERES = 2;
   styleUrl: './buscador.scss',
 })
 export class Buscador<T extends { id: string }> {
+  private readonly consultado = inject(Consultado);
+  private readonly configuracion = inject(Configuracion);
+
   /** Colección de la API: se busca con `GET /{recurso}?q=`. */
-  readonly recurso = input.required<'clientes' | 'productos'>();
+  readonly recurso = input.required<Recurso>();
   readonly etiqueta = input.required<string>();
   /** Texto del botón de cada resultado: «Elegir», «Añadir». */
   readonly accion = input.required<string>();
@@ -48,9 +55,26 @@ export class Buscador<T extends { id: string }> {
     const error = this.resultados.error();
     return error ? aProblema(error) : null;
   });
+  /** Sin red se busca en lo ya consultado, para poder guardar el pedido en la cola (HU-06). */
+  protected readonly sinRed = computed(
+    () =>
+      this.configuracion.colaSinConexion() &&
+      ['SIN_CONEXION', 'SIN_RESPUESTA'].includes(this.problema()?.codigo ?? ''),
+  );
+  protected readonly elementos = computed<T[]>(() => {
+    if (this.resultados.hasValue()) {
+      return this.resultados.value().contenido;
+    }
+    return this.sinRed()
+      ? (this.consultado.buscar(this.recurso(), this.q()) as unknown as T[])
+      : [];
+  });
   protected readonly resumen = computed(() => {
     if (this.resultados.isLoading()) {
       return 'Buscando…';
+    }
+    if (this.sinRed() && this.elementos().length === 0) {
+      return `No has consultado antes nada que coincida con «${this.q()}».`;
     }
     if (!this.resultados.hasValue()) {
       return '';
@@ -65,6 +89,14 @@ export class Buscador<T extends { id: string }> {
 
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
   private readonly estado = viewChild.required<ElementRef<HTMLElement>>('estado');
+
+  constructor() {
+    effect(() => {
+      if (this.resultados.hasValue()) {
+        this.consultado.anotar(this.recurso(), this.resultados.value().contenido);
+      }
+    });
+  }
 
   enfocar(): void {
     this.campo().nativeElement.focus();

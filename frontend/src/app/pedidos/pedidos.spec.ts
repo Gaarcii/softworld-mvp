@@ -69,7 +69,8 @@ describe('Pedidos', () => {
   });
   const boton = (texto: string) =>
     Array.from(pagina.querySelectorAll('button')).find((b) => b.textContent?.trim() === texto);
-  const estado = () => pagina.querySelector('main [role=status]')?.textContent?.trim();
+  const resumen = () => pagina.querySelector('#resumen');
+  const estado = () => resumen()?.textContent?.trim();
   const alerta = () => pagina.querySelector('main [role=alert]')?.textContent?.trim();
   const texto = () => pagina.querySelector('main')?.textContent?.replace(/\s+/g, ' ');
   const url = () => TestBed.inject(Router).url;
@@ -114,7 +115,7 @@ describe('Pedidos', () => {
       await estable();
 
       expect(url()).toBe('/pedidos');
-      expect(document.activeElement).toBe(pagina.querySelector('main [role=status]'));
+      expect(document.activeElement).toBe(resumen());
     });
 
     it('pasa de página', async () => {

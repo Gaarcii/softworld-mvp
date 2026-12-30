@@ -4,6 +4,8 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, pairwise } from 'rxjs';
 import { LISTA_SECCIONES } from '../nucleo/secciones';
 import { Sesion } from '../nucleo/sesion';
+import { BorradorPedido } from '../pedidos/borrador-pedido';
+import { ColaPedidos } from '../pedidos/cola-pedidos';
 
 /** Marco común de las pantallas con sesión: cabecera, menú según el rol y contenido. */
 @Component({
@@ -22,7 +24,12 @@ export class Marco {
     LISTA_SECCIONES.filter((seccion) => this.sesion.tieneAlguno(seccion.roles)),
   );
 
+  /** Se ve en todas las pantallas: nadie debería cerrar la app creyendo que un pedido ha llegado (REQ-04). */
+  protected readonly sinSincronizar = inject(ColaPedidos).sinSincronizar;
+
   constructor() {
+    inject(BorradorPedido); // Al entrar en la app, no en su pantalla: puede tener un envío que retomar.
+
     // Al cambiar de página, el foco pasa al contenido: si no, el teclado y el lector de pantalla se quedan en el menú.
     // Un cambio solo de filtros en la URL no mueve el foco.
     this.router.events
