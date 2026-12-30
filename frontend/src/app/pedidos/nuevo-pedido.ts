@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ResumenCliente } from '../clientes/cliente';
 import { BorradorPedido, errorDeCantidad, LineaBorrador, MAXIMO_LINEAS } from './borrador-pedido';
 import { Buscador } from './buscador';
@@ -19,7 +20,7 @@ import { Producto } from './producto';
 /** Crear un pedido (HU-01, contrato §7.5): cliente, productos con su disponibilidad y envío. */
 @Component({
   selector: 'app-nuevo-pedido',
-  imports: [Buscador, DatePipe],
+  imports: [Buscador, DatePipe, RouterLink],
   templateUrl: './nuevo-pedido.html',
   styleUrl: './nuevo-pedido.scss',
 })

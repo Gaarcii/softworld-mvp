@@ -52,7 +52,7 @@ describe('apiInterceptor', () => {
 
   it('si el servidor rechaza el token, cierra la sesión y recuerda la página', async () => {
     iniciarSesion(servidor, ['COMERCIAL']);
-    await RouterTestingHarness.create('/pedidos?estado=CONFIRMADO');
+    await RouterTestingHarness.create('/nuevo-pedido?estado=CONFIRMADO');
 
     http.get('/api/v1/pedidos').subscribe({ error: () => undefined });
     servidor
@@ -62,7 +62,7 @@ describe('apiInterceptor', () => {
 
     expect(TestBed.inject(Sesion).iniciada()).toBe(false);
     expect(TestBed.inject(Router).parseUrl(TestBed.inject(Router).url).queryParams).toEqual({
-      volver: '/pedidos?estado=CONFIRMADO',
+      volver: '/nuevo-pedido?estado=CONFIRMADO',
       caducada: 'true',
     });
   });

@@ -300,7 +300,7 @@ describe('Nuevo pedido', () => {
     it('se conserva al cambiar de página', async () => {
       await prepararPedido('7');
 
-      await harness.navigateByUrl('/pedidos');
+      await harness.navigateByUrl('/clientes');
       await harness.navigateByUrl('/nuevo-pedido');
 
       expect(pagina.querySelector('main')?.textContent).toContain('Talleres Ficticios del Norte');

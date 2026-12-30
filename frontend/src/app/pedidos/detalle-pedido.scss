@@ -1,0 +1,60 @@
+a {
+  color: var(--primario);
+}
+
+h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+dl,
+ul,
+ol {
+  margin: 0;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+dl {
+  margin-top: 1.25rem;
+  padding: 1rem;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.estado {
+  font-size: 1.125rem;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.75rem 1rem;
+
+  & + li {
+    border-top: 1px solid var(--borde);
+  }
+}
+
+.motivo {
+  flex-basis: 100%;
+}
