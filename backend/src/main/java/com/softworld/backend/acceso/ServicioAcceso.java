@@ -6,8 +6,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -15,12 +13,12 @@ import org.springframework.stereotype.Service;
 import com.softworld.backend.compartido.error.CodigoError;
 import com.softworld.backend.compartido.error.DemasiadasPeticiones;
 import com.softworld.backend.compartido.error.ErrorDeNegocio;
+import com.softworld.backend.compartido.registro.Evento;
+import com.softworld.backend.compartido.registro.RegistroPeticion;
 
 /** Acceso con cuenta nominativa (REQ-06, contrato §7.2). */
 @Service
 public class ServicioAcceso {
-
-	private static final Logger log = LoggerFactory.getLogger(ServicioAcceso.class);
 
 	private final UsuarioRepositorio usuarios;
 	private final PasswordEncoder passwordEncoder;
@@ -52,12 +50,14 @@ public class ServicioAcceso {
 
 		if (usuario == null || !usuario.isActivo() || !contrasenaCorrecta) {
 			// Sin el nombre escrito: es un dato personal y, por error, a veces es la propia contraseña (R4-06).
-			log.warn("LOGIN_FALLIDO usuarioId={}", usuario == null ? "desconocido" : usuario.getCodigo());
+			RegistroPeticion.anotar(Evento.LOGIN_FALLIDO,
+					Map.of("usuarioId", usuario == null ? "desconocido" : usuario.getCodigo()));
 			throw new ErrorDeNegocio(CodigoError.CREDENCIALES_INCORRECTAS,
 					"El usuario o la contraseña no son correctos. Revísalos y vuelve a intentarlo.");
 		}
 
 		limite.olvidar(nombreUsuario);
+		RegistroPeticion.anotar(Evento.PETICION, Map.of("usuarioId", usuario.getCodigo()));
 		Jwt token = emisorTokens.emitir(usuario);
 		return new RespuestaLogin(token.getTokenValue(), token.getExpiresAt(), aRespuesta(usuario));
 	}
@@ -91,7 +91,7 @@ public class ServicioAcceso {
 		try {
 			limite.anotarIntento(nombreUsuario);
 		} catch (DemasiadasPeticiones e) {
-			log.warn("LIMITE_SUPERADO operacion=login");
+			RegistroPeticion.anotar(Evento.LIMITE_SUPERADO);
 			throw e;
 		}
 	}

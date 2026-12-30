@@ -27,6 +27,8 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import com.softworld.backend.compartido.registro.Evento;
+import com.softworld.backend.compartido.registro.RegistroPeticion;
 import com.softworld.backend.compartido.web.FiltroCorrelacion;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -78,7 +80,7 @@ public class ManejadorErrores {
 	/** El token es válido, pero su rol no permite la operación. Sin este método, sería un error inesperado (500). */
 	@ExceptionHandler(AccessDeniedException.class)
 	ProblemDetail accesoDenegado(HttpServletRequest request) {
-		log.warn("ACCESO_DENEGADO usuarioId={}", request.getRemoteUser());
+		RegistroPeticion.anotar(Evento.ACCESO_DENEGADO);
 		return crearProblema(CodigoError.ACCESO_DENEGADO,
 				"Tu usuario no tiene permiso para esta operación. Si crees que es un error, contacta con administración.",
 				request);
@@ -131,7 +133,8 @@ public class ManejadorErrores {
 	@ExceptionHandler({ CannotCreateTransactionException.class, DataAccessResourceFailureException.class,
 			PessimisticLockingFailureException.class, QueryTimeoutException.class })
 	ProblemDetail servicioNoDisponible(Exception e, HttpServletRequest request, HttpServletResponse response) {
-		log.error("SERVICIO_NO_DISPONIBLE", e);
+		log.error("La base de datos no responde", e);
+		RegistroPeticion.anotar(Evento.SERVICIO_NO_DISPONIBLE);
 		response.setHeader(HttpHeaders.RETRY_AFTER, SEGUNDOS_PARA_REINTENTAR);
 		return crearProblema(CodigoError.SERVICIO_NO_DISPONIBLE,
 				"El servicio no responde en este momento. Espera unos segundos y vuelve a intentarlo.", request);
@@ -141,11 +144,14 @@ public class ManejadorErrores {
 	@ExceptionHandler
 	ProblemDetail errorInesperado(Exception e, HttpServletRequest request) {
 		log.error("Error no previsto", e);
+		RegistroPeticion.anotar(Evento.ERROR_INTERNO);
 		return crearProblema(CodigoError.ERROR_INTERNO, "Ha ocurrido un error. Inténtalo de nuevo en unos minutos.",
 				request);
 	}
 
 	private ProblemDetail crearProblema(CodigoError codigo, String mensaje, HttpServletRequest request) {
+		RegistroPeticion.anotarError(codigo);
+
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(codigo.getEstado(), mensaje);
 		problema.setTitle(codigo.getTitulo());
 		problema.setType(codigo.getTipo());

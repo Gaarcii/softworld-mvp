@@ -71,10 +71,9 @@ public class FiltroCorrelacion extends OncePerRequestFilter {
 		try {
 			chain.doFilter(request, response);
 		} finally {
-			// El hilo se reutiliza: sin esto, la siguiente petición heredaría estos datos en sus logs.
-			MDC.remove(MDC_CORRELATION_ID);
-			MDC.remove(MDC_VERSION_CLIENTE);
-			MDC.remove(MDC_INTENTO);
+			// El hilo se reutiliza: sin esto, la siguiente petición heredaría en sus logs estos datos y los que hayan
+			// anotado los demás módulos.
+			MDC.clear();
 		}
 	}
 

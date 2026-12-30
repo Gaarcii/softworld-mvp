@@ -1,0 +1,78 @@
+<h1>Métricas</h1>
+
+<p role="status">
+  @if (metricas.isLoading()) {
+    Cargando las métricas…
+  } @else if (metricas.hasValue()) {
+    Datos de las {{ metricas.value().generadoEn | date: 'HH:mm:ss' }}
+  }
+</p>
+
+<div role="alert">
+  @if (problema(); as p) {
+    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+  }
+</div>
+
+<button type="button" class="boton boton-secundario" (click)="metricas.reload()">Actualizar</button>
+
+@if (metricas.hasValue()) {
+  @let datos = metricas.value();
+
+  <h2>Pedidos</h2>
+  <dl>
+    @for (estado of estados; track estado[0]) {
+      <div>
+        <dt>{{ estado[1] }}</dt>
+        <dd>{{ datos.pedidosPorEstado[estado[0]] }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Más de 30 minutos esperando al almacén</dt>
+      <dd>{{ datos.pedidosPendientesMasDe30Min }}</dd>
+    </div>
+  </dl>
+
+  <h2>Control de duplicados</h2>
+  <dl>
+    <div [class.mal]="datos.pedidosDuplicados > 0">
+      <dt>Pedidos duplicados</dt>
+      <dd>{{ datos.pedidosDuplicados }}</dd>
+      <dd class="nota">
+        {{
+          datos.pedidosDuplicados > 0
+            ? 'Error: el control de duplicados ha fallado'
+            : 'Correcto: tiene que ser 0'
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>Reenvíos sin duplicar el pedido</dt>
+      <dd>{{ datos.reenviosAbsorbidos }}</dd>
+      <dd class="nota">Desde el {{ datos.contandoDesde | date: 'dd/MM/yyyy HH:mm' }}</dd>
+    </div>
+  </dl>
+
+  <h2>Última hora</h2>
+  <dl>
+    <div>
+      <dt>Errores al enviar pedidos</dt>
+      <dd>{{ datos.erroresSincronizacionUltimaHora }}</dd>
+      <dd class="nota">Sin stock, datos no válidos o fallo del servidor</dd>
+    </div>
+    <div>
+      <dt>Fallos del servidor</dt>
+      <dd>{{ datos.errores5xxUltimaHora }}</dd>
+    </div>
+    <div>
+      <dt>Tiempo para crear un pedido</dt>
+      <dd>{{ enMs(datos.latenciaP95CrearPedidoMs) }}</dd>
+      <dd class="nota">El 95 % tarda esto o menos</dd>
+    </div>
+    <div>
+      <dt>Tiempo para consultar un pedido</dt>
+      <dd>{{ enMs(datos.latenciaP95ConsultarPedidoMs) }}</dd>
+      <dd class="nota">El 95 % tarda esto o menos. Objetivo: menos de 3000 ms</dd>
+    </div>
+  </dl>
+}

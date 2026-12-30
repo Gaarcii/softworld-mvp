@@ -48,7 +48,10 @@ export const routes: Routes = [
         title: 'Detalle de pedido',
         loadComponent: () => import('./pedidos/detalle-pedido').then((m) => m.DetallePedido),
       },
-      { ...ruta(SECCIONES.metricas), component: EnConstruccion },
+      {
+        ...ruta(SECCIONES.metricas),
+        loadComponent: () => import('./operacion/metricas').then((m) => m.Metricas),
+      },
       {
         path: 'sin-permiso',
         title: 'Sin acceso',

@@ -186,7 +186,9 @@ class LoginTest {
 		String token = JsonPath.read(entrar("login09", CONTRASENA).andReturn().getResponse().getContentAsString(),
 				"$.token");
 
-		assertThat(salida).contains("LOGIN_FALLIDO usuarioId=" + usuario.getCodigo());
+		assertThat(salida).contains("\"evento\":\"LOGIN_FALLIDO\"", "\"usuarioId\":\"" + usuario.getCodigo() + "\"");
+		assertThat(salida.getOut().lines().filter(linea -> linea.contains("POST /auth/login -> 200")))
+				.singleElement().asString().contains("\"usuarioId\":\"" + usuario.getCodigo() + "\"");
 		assertThat(salida).doesNotContain("fallida-secreta", CONTRASENA, token, "login09");
 	}
 

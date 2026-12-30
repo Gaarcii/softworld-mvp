@@ -59,6 +59,10 @@ cd backend
 También se puede arrancar `BackendApplication` desde IntelliJ.
 La API queda en http://localhost:8080. El backend lee el mismo `.env` de la raíz.
 
+Para comprobar que responde: http://localhost:8080/api/v1/salud. Las métricas se ven en la aplicación con la cuenta `operacion01`.
+
+Los logs salen en JSON, una línea por evento. Para leerlos en texto mientras programas, añade `LOG_FORMATO=` (vacío) a tu `.env`.
+
 ### Datos de prueba
 
 Con el backend arrancado al menos una vez (es quien crea las tablas), desde la raíz:
