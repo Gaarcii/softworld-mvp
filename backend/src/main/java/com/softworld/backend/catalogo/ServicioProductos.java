@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -80,8 +81,20 @@ public class ServicioProductos {
      * ser el de {@code codigos}.
      */
     public List<ProductoParaPedido> buscarParaPedido(List<String> codigos) {
-        return productos.findByCodigoIn(codigos).stream().map(producto ->
-                new ProductoParaPedido(producto.getId(), producto.getCodigo(), producto.getEstado() == EstadoProducto.ACTIVO)).toList();
+        return productos.findByCodigoIn(codigos).stream().map(ServicioProductos::aProductoParaPedido).toList();
+    }
+
+    /**
+     * Para el módulo {@code pedidos}, que guarda ids internos y tiene que mostrar códigos. Incluye los inactivos, y el
+     * orden no tiene por qué ser el de {@code ids}.
+     */
+    public List<ProductoParaPedido> buscarPorIds(Collection<Long> ids) {
+        return productos.findAllById(ids).stream().map(ServicioProductos::aProductoParaPedido).toList();
+    }
+
+    private static ProductoParaPedido aProductoParaPedido(Producto producto) {
+        return new ProductoParaPedido(producto.getId(), producto.getCodigo(),
+                producto.getEstado() == EstadoProducto.ACTIVO);
     }
 
     /**

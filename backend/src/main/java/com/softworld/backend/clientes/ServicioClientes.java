@@ -9,6 +9,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -65,8 +67,20 @@ public class ServicioClientes {
      * @param codigo código público del cliente ({@code CLI-0007})
      */
     public Optional<ClienteParaPedido> buscarParaPedido(String codigo) {
-        return clientes.findByCodigo(codigo).map(cliente -> new ClienteParaPedido(cliente.getId(), cliente.getCodigo(),
-                cliente.getNombre(), cliente.getEstado() == EstadoCliente.ACTIVO));
+        return clientes.findByCodigo(codigo).map(ServicioClientes::aClienteParaPedido);
+    }
+
+    /**
+     * Para el módulo {@code pedidos}, que guarda ids internos y tiene que mostrar códigos y nombres. Incluye los
+     * inactivos, y el orden no tiene por qué ser el de {@code ids}.
+     */
+    public List<ClienteParaPedido> buscarPorIds(Collection<Long> ids) {
+        return clientes.findAllById(ids).stream().map(ServicioClientes::aClienteParaPedido).toList();
+    }
+
+    private static ClienteParaPedido aClienteParaPedido(Cliente cliente) {
+        return new ClienteParaPedido(cliente.getId(), cliente.getCodigo(), cliente.getNombre(),
+                cliente.getEstado() == EstadoCliente.ACTIVO);
     }
 
     private static ResumenCliente aResumen(Cliente cliente) {

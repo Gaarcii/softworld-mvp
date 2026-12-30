@@ -1,7 +1,10 @@
 package com.softworld.backend.acceso;
 
+import java.util.Collection;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,6 +80,11 @@ public class ServicioAcceso {
 				.map(Usuario::getId)
 				.orElseThrow(() -> new ErrorDeNegocio(CodigoError.NO_AUTENTICADO,
 						"Tu sesión ya no es válida. Vuelve a entrar."));
+	}
+
+	/** Lo contrario de {@link #buscarId}, para varios usuarios a la vez: el código público de cada id. */
+	public Map<Long, String> buscarCodigos(Collection<Long> ids) {
+		return usuarios.findAllById(ids).stream().collect(Collectors.toMap(Usuario::getId, Usuario::getCodigo));
 	}
 
 	private void contarIntento(String nombreUsuario) {
