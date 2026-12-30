@@ -115,7 +115,8 @@ base de datos. No contradicen ADR-001, que prohíbe leer las tablas de otro mód
 - (−) Sin tabla de incidencias, la HU-04 real necesita una migración más cuando entre.
 
 ## Pruebas pendientes
-SETUP-04 solo prueba el esquema. Estas pruebas necesitan los servicios y son condición para cerrar cada historia:
+SETUP-04 solo prueba el esquema. Estas pruebas necesitan los servicios y son condición para cerrar cada historia.
+Las de HU-01 están hechas en `CrearPedidoTest` (23/12/2026); quedan las de HU-02.
 
 | Historia | Prueba |
 |---|---|

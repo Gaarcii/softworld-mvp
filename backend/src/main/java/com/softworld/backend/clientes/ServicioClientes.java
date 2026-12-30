@@ -9,11 +9,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 /**
  * Búsqueda y ficha de cliente (REQ-01, contrato §7.3).
  */
 @Service
-class ServicioClientes {
+public class ServicioClientes {
 
     private static final int MINIMO_CARACTERES = 2;
 
@@ -55,6 +57,16 @@ class ServicioClientes {
                 .map(ServicioClientes::aFicha)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.CLIENTE_NO_ENCONTRADO,
                         "No encontramos ese cliente. Comprueba el código o búscalo por su nombre."));
+    }
+
+    /**
+     * Para el módulo {@code pedidos}. Devuelve también los inactivos y no lanza ningún error: quien llama decide cuál toca.
+     *
+     * @param codigo código público del cliente ({@code CLI-0007})
+     */
+    public Optional<ClienteParaPedido> buscarParaPedido(String codigo) {
+        return clientes.findByCodigo(codigo).map(cliente -> new ClienteParaPedido(cliente.getId(), cliente.getCodigo(),
+                cliente.getNombre(), cliente.getEstado() == EstadoCliente.ACTIVO));
     }
 
     private static ResumenCliente aResumen(Cliente cliente) {

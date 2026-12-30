@@ -8,6 +8,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -15,10 +17,13 @@ import java.util.List;
  * Consulta de productos con su disponibilidad (contrato §7.4). Es orientativa: la que cuenta es la que se comprueba al
  * crear el pedido.
  *
- * <p>En los dos métodos, {@code verStock} indica si se incluyen el stock físico y el retenido, además del disponible.
+ * <p>También retiene el stock de los pedidos nuevos.
+ *
+ * <p>En las dos búsquedas de la API, {@code verStock} indica si se incluyen el stock físico y el
+ * retenido, además del disponible.
  */
 @Service
-class ServicioProductos {
+public class ServicioProductos {
 
     private static final int MINIMO_CARACTERES = 2;
     private static final int MAXIMO_CODIGOS = 100;
@@ -68,6 +73,34 @@ class ServicioProductos {
         Page<Producto> encontrados = productos.findByCodigoIn(codigos, paginacion);
 
         return convertir(encontrados, verStock);
+    }
+
+    /**
+     * Para el módulo {@code pedidos}. Incluye los inactivos y omite los códigos que no existen. El orden no tiene por qué
+     * ser el de {@code codigos}.
+     */
+    public List<ProductoParaPedido> buscarParaPedido(List<String> codigos) {
+        return productos.findByCodigoIn(codigos).stream().map(producto ->
+                new ProductoParaPedido(producto.getId(), producto.getCodigo(), producto.getEstado() == EstadoProducto.ACTIVO)).toList();
+    }
+
+    /**
+     * Retiene stock para un pedido. Solo funciona dentro de la transacción de quien llama, para que el pedido y su stock
+     * se guarden juntos o no se guarde nada (D-04).
+     *
+     * @return {@code false} si no hay suficiente; en ese caso no se retiene nada
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean retener(Long id, int cantidad) {
+        int filas = productos.retener(id, cantidad);
+        return filas == 1;
+    }
+
+    /**
+     * Lo que se puede pedir ahora, para explicar por qué no se ha podido retener.
+     */
+    public int consultarDisponible(Long id) {
+        return productos.consultarDisponible(id);
     }
 
     private static Pagina<ProductoConDisponibilidad> convertir(Page<Producto> encontrados, boolean verStock) {

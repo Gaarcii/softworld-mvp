@@ -3,6 +3,7 @@ package com.softworld.backend.compartido.error;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,6 +38,11 @@ class ControladorPruebaErrores {
 	@GetMapping("/inesperado")
 	void inesperado() {
 		throw new IllegalStateException("SELECT contrasena_hash FROM usuario");
+	}
+
+	@GetMapping("/sin-base-de-datos")
+	void sinBaseDeDatos() {
+		throw new CannotCreateTransactionException("Connection to localhost:5433 refused");
 	}
 
 	@PostMapping("/datos")

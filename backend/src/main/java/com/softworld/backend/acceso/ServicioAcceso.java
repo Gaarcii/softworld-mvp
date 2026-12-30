@@ -15,7 +15,7 @@ import com.softworld.backend.compartido.error.ErrorDeNegocio;
 
 /** Acceso con cuenta nominativa (REQ-06, contrato §7.2). */
 @Service
-class ServicioAcceso {
+public class ServicioAcceso {
 
 	private static final Logger log = LoggerFactory.getLogger(ServicioAcceso.class);
 
@@ -63,6 +63,18 @@ class ServicioAcceso {
 	UsuarioAutenticado buscar(String codigo) {
 		return usuarios.findByCodigo(codigo)
 				.map(ServicioAcceso::aRespuesta)
+				.orElseThrow(() -> new ErrorDeNegocio(CodigoError.NO_AUTENTICADO,
+						"Tu sesión ya no es válida. Vuelve a entrar."));
+	}
+
+	/**
+	 * Id interno del usuario, para guardar quién hace cada operación. No sale por la API (ADR-005).
+	 *
+	 * @param codigo código del usuario que viene en el token ({@code USR-003})
+	 */
+	public Long buscarId(String codigo) {
+		return usuarios.findByCodigo(codigo)
+				.map(Usuario::getId)
 				.orElseThrow(() -> new ErrorDeNegocio(CodigoError.NO_AUTENTICADO,
 						"Tu sesión ya no es válida. Vuelve a entrar."));
 	}
