@@ -483,6 +483,8 @@ Todos los errores llevan `type`, `title`, `status`, `detail`, `instance`, `codig
 | Espera máxima en el servidor | 3 s para conectar con la base de datos y 3 s para una fila bloqueada. Después responde `503` con `Retry-After: 2`. Es menos que los 10 s de la PWA, para que reciba la respuesta y no un timeout |
 | Tras agotar los reintentos | El pedido queda en sincronización `PENDIENTE` y se vuelve a intentar al recuperar la conexión o al abrir la app |
 
+Mientras no se sepa si un pedido enviado llegó, la PWA no deja modificarlo: con otro contenido ya no sería un reenvío (9.1). Solo se puede reenviar igual, con el mismo `idOrigen` y el mismo `X-Correlation-Id`, o descartarlo.
+
 ### **9.4 Aplicación a la incidencia DEF-DAM-01**
 
 DEF-DAM-01 (Documentación del cliente UT5, apartado 4): la interfaz muestra `PED-0180` como confirmado, la base de datos lo tiene como pendiente y el log registra un timeout de 3 s tras un reintento.
@@ -634,3 +636,4 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.5 | 23/12/2026 | `503`: cuánto espera el servidor antes de responderlo y valor de `Retry-After` | 9.3 |
 | 1.6 | 28/12/2026 | Lista de pedidos: orden general, extremos del rango de fechas, combinación de filtros, cliente inexistente y nombre del campo `numeroLineas` | 7.6 |
 | 1.6 | 28/12/2026 | Consulta con varios roles: manda el más amplio | 7.6 |
+| 1.7 | 30/12/2026 | PWA: un pedido enviado y sin respuesta definitiva no se puede modificar, solo reenviar o descartar | 9.3 |

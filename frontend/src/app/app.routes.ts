@@ -34,7 +34,10 @@ export const routes: Routes = [
         title: 'Ficha de cliente',
         loadComponent: () => import('./clientes/ficha-cliente').then((m) => m.FichaCliente),
       },
-      { ...ruta(SECCIONES.nuevoPedido), component: EnConstruccion },
+      {
+        ...ruta(SECCIONES.nuevoPedido),
+        loadComponent: () => import('./pedidos/nuevo-pedido').then((m) => m.NuevoPedido),
+      },
       { ...ruta(SECCIONES.pedidos), component: EnConstruccion },
       { ...ruta(SECCIONES.metricas), component: EnConstruccion },
       {

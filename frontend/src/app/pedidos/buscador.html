@@ -1,0 +1,72 @@
+<form role="search" [attr.aria-label]="etiqueta()" (submit)="buscar($event)" novalidate>
+  <div class="campo">
+    <label [for]="recurso() + '-q'">{{ etiqueta() }}</label>
+    <input
+      #campo
+      [id]="recurso() + '-q'"
+      type="search"
+      autocomplete="off"
+      [value]="texto()"
+      (input)="texto.set(campo.value)"
+      [attr.aria-invalid]="errorTexto() ? true : null"
+      [attr.aria-describedby]="errorTexto() ? recurso() + '-q-error' : null"
+    />
+    @if (errorTexto(); as mensaje) {
+      <p class="campo-error" [id]="recurso() + '-q-error'">{{ mensaje }}</p>
+    }
+  </div>
+  <button type="submit" class="boton boton-secundario">Buscar</button>
+</form>
+
+<div role="alert">
+  @if (problema(); as p) {
+    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+  }
+</div>
+@if (problema()) {
+  <button type="button" class="boton boton-secundario" (click)="resultados.reload()">
+    Reintentar búsqueda
+  </button>
+}
+
+<p #estado role="status" tabindex="-1">{{ resumen() }}</p>
+
+@if (resultados.hasValue()) {
+  @let lista = resultados.value();
+  @if (lista.contenido.length > 0) {
+    <ul>
+      @for (elemento of lista.contenido; track elemento.id) {
+        @let texto = describir()(elemento);
+        <li>
+          <span>
+            <span class="nombre">{{ texto.nombre }}</span>
+            <span class="detalle">{{ texto.detalle }}</span>
+          </span>
+          <!-- El código distingue a dos clientes con el mismo nombre. -->
+          <button
+            type="button"
+            class="boton boton-secundario"
+            [attr.aria-label]="accion() + ' ' + texto.nombre + ', ' + elemento.id"
+            (click)="elegido.emit(elemento)"
+          >
+            {{ accion() }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  @if (lista.totalPaginas > 1) {
+    <nav [attr.aria-label]="'Páginas: ' + etiqueta()">
+      @if (lista.pagina > 0) {
+        <button type="button" class="boton boton-secundario" (click)="irAPagina(lista.pagina - 1)">
+          Anterior
+        </button>
+      }
+      @if (lista.pagina + 1 < lista.totalPaginas) {
+        <button type="button" class="boton boton-secundario" (click)="irAPagina(lista.pagina + 1)">
+          Siguiente
+        </button>
+      }
+    </nav>
+  }
+}
