@@ -1,25 +1,28 @@
-.filtros {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1.25rem;
-
-  .campo {
-    flex: 0 1 18rem;
-    margin: 0;
-  }
+:host {
+  // Pedido, cliente, registrado, contenido, estado y flecha.
+  --columnas: 5.5rem minmax(9rem, 1fr) 8rem 5.5rem 11.75rem 1.25rem;
 }
 
-select {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  color: inherit;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  font: inherit;
+.filtros,
+.filtros .campo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.filtros {
+  label {
+    margin: 0;
+  }
+
+  select {
+    width: 15rem;
+  }
+
+  .boton {
+    min-height: 3rem;
+  }
 }
 
 .cliente {
@@ -27,51 +30,79 @@ select {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
-}
+  gap: 0.75rem var(--hueco-m);
 
-ul {
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-}
-
-li + li {
-  border-top: 1px solid var(--borde);
-}
-
-a {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1rem;
-  padding: 0.75rem 1rem;
-  color: var(--texto);
-  text-decoration: none;
-
-  &:hover .nombre {
-    text-decoration: underline;
+  @container (min-width: 35em) {
+    &::before {
+      top: calc(50% - 0.75rem);
+    }
   }
 }
 
-.nombre {
+.codigo {
   color: var(--primario);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.estado {
-  font-weight: 600;
+.tabla-fila .icono {
+  display: none;
+  color: var(--borde-control);
 }
 
-.detalle {
-  flex-basis: 100%;
+// En el móvil: código y estado arriba, cliente en medio y, debajo, fecha y contenido.
+@container (max-width: 49.99em) {
+  .tabla-fila {
+    grid-template-columns: 1fr auto;
+  }
+
+  .nombre {
+    grid-area: 2 / 1 / 3 / 3;
+    font-size: 1.0625rem;
+  }
+
+  .detalle {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+
+  .contenido {
+    justify-self: end;
+  }
+
+  .estado {
+    grid-area: 1 / 2;
+  }
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+// Con el texto muy ampliado, una cosa debajo de otra.
+@container (max-width: 17em) {
+  .tabla-fila {
+    display: block;
+  }
+}
+
+@container (max-width: 35em) {
+  .filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-items: end;
+    width: 100%;
+
+    .campo {
+      display: block;
+    }
+
+    label {
+      margin-bottom: 0.375rem;
+    }
+
+    select {
+      width: 100%;
+    }
+  }
+}
+
+@container (min-width: 50em) {
+  .tabla-fila .icono {
+    display: block;
+  }
 }

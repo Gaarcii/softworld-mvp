@@ -1,9 +1,120 @@
+// La misma idea que el resto de la aplicación: una hoja clara sobre el azul de la marca. En el móvil sube desde abajo.
 main {
-  max-width: 24rem;
-  margin: 0 auto;
-  padding: 3rem 1rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--rejilla), var(--degradado);
 }
 
-.boton {
-  width: 100%;
+.hoja {
+  display: grid;
+  flex: 1;
+  // Sin esto, el logo ensancharía la columna.
+  grid-template-columns: minmax(0, 24rem);
+  align-content: center;
+  justify-content: center;
+  order: 1;
+  padding: 1.75rem min(1.5rem, 6vw) 2rem;
+  background: var(--superficie);
+}
+
+.panel,
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.logo {
+  width: auto;
+  height: 7rem;
+  max-width: 100%;
+  margin: 0 auto;
+  object-fit: contain; // Si no cabe a lo ancho, se reduce sin deformarse.
+}
+
+h1 {
+  font-size: min(1.625rem, 9vw);
+  text-align: center;
+}
+
+.escenario {
+  display: none;
+}
+
+// El dibujo solo sale si queda sitio: con el texto al 200 % o el móvil tumbado, manda el formulario (R4-08).
+@media (min-width: 20em) and (min-height: 40em) {
+  .hoja {
+    border-radius: var(--radio-panel) var(--radio-panel) 0 0;
+  }
+
+  .escenario {
+    display: block;
+    padding: 1rem 1rem 0;
+
+    img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: clamp(11rem, 29dvh, 18rem);
+      margin: 0 auto -1.25rem;
+      object-fit: contain;
+    }
+  }
+}
+
+.lema {
+  display: none;
+}
+
+@media (min-width: 60em) and (min-height: 30em) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(28rem, 1fr);
+  }
+
+  .hoja {
+    margin: 0.75rem 0.75rem 0.75rem 0;
+    border-radius: var(--radio-panel);
+  }
+
+  .panel {
+    gap: 1.75rem;
+  }
+
+  .logo {
+    height: 10rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .escenario {
+    display: grid;
+    align-content: space-between;
+    padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 2vw, 2.5rem) clamp(1rem, 2vw, 2.5rem);
+
+    img {
+      width: 100%;
+      height: auto;
+      max-height: calc(100dvh - 18rem);
+      margin: 0;
+    }
+  }
+
+  .lema {
+    display: block;
+    padding-left: clamp(1rem, 3vw, 2.5rem);
+    color: var(--claro-suave);
+    font-size: clamp(2.5rem, 4.4vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+
+    strong {
+      display: block;
+      color: var(--claro);
+      font-weight: inherit;
+    }
+  }
 }

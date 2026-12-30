@@ -1,0 +1,979 @@
+// SISTEMA DE DISEÑO DE LA PWA
+// Letra, colores, medidas, iconos y piezas que comparten todas las pantallas. Para cambiar el aspecto de la aplicación, se
+// cambia aquí. El .scss de cada pantalla solo coloca sus piezas (columnas y huecos), sin colores ni medidas propias.
+//
+// Índice: 1 Variables · 2 Iconos · 3 Estados · 4 Botones · 5 Campos · 6 Avisos y esperas · 7 Etiquetas, cubos y sellos
+//         8 Tarjetas y portadas · 9 Listas y tablas · 10 Datos · 11 Página · 12 Utilidades
+@use 'sass:map';
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 1. VARIABLES
+// Al lado de cada color, el contraste comprobado: mínimo 4,5:1 en textos y 3:1 en bordes de campos y foco (R4-08).
+// ---------------------------------------------------------------------------------------------------------------------
+@font-face {
+  font-family: Figtree; // La que más se parece a la del logo. Licencia libre: public/fuentes/figtree-licencia.txt
+  src: url('/fuentes/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  // Marca: los tres azules del logo (public/logos).
+  --marca-viva: #0c74e6; // Dibujo y foco: como texto sobre el fondo no llega a 4,5:1.
+  --marca: #0a3969;
+  --marca-oscura: #02264a;
+  --primario: #0b5bb5; // Entre los dos azules del símbolo. 6,6:1 sobre blanco.
+  --primario-suave: #e6f0fd;
+
+  // Superficies y textos
+  --fondo: #f2f6fb;
+  --superficie: #ffffff;
+  --superficie-suave: #f5f8fc;
+  --titulo: var(--marca-oscura); // 14:1 sobre el fondo
+  --texto: #14283d; // 13,7:1
+  --texto-suave: #4a5b6e; // 6,4:1
+  --borde: #dbe4ee; // Solo separa: no transmite información.
+  --borde-control: #6b7a8c; // Campos: 4,4:1 sobre blanco
+  --foco: var(--marca-viva); // 4,2:1 sobre el fondo
+
+  // Encima de un azul oscuro (.noche)
+  --claro: #ffffff;
+  --claro-suave: #c9ddf5; // 4,8:1 sobre el azul menos oscuro
+  --degradado: linear-gradient(115deg, var(--marca-oscura), var(--marca) 45%, var(--primario));
+  // Rejilla isométrica: el ángulo de las cintas del logo, el mismo de las ilustraciones.
+  --rejilla: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='44'%3E%3Cpath d='M0 22 44 0l44 22-44 22z' fill='none' stroke='%23fff' stroke-opacity='.055'/%3E%3C/svg%3E");
+
+  // Errores y avisos. Siempre van con texto o icono: el color nunca es la única pista.
+  --error: #a3161d; // 6,7:1 sobre su fondo
+  --error-fondo: #fde8e8;
+  --atencion: #7a4700; // 6,9:1
+  --atencion-fondo: #fff1d6;
+  --exito: #0b5a45; // 7,1:1
+  --exito-fondo: #dcf5ec;
+
+  // Medidas. En rem, para que crezcan con el texto del navegador hasta el 200 %.
+  --hueco-xs: 0.25rem;
+  --hueco-s: 0.5rem;
+  --hueco-m: 1rem;
+  --hueco-l: 1.5rem;
+  --hueco-xl: 2.5rem;
+  --lado: min(1.5rem, 5vw); // Margen interior: con el texto ampliado no se come el ancho del móvil.
+  --control: 2.75rem; // 44 px: se acierta bien con el dedo.
+  --radio: 0.75rem;
+  --radio-tarjeta: 1.25rem;
+  --radio-panel: 1.75rem;
+
+  --letra-xs: 0.8125rem;
+  --letra-s: 0.875rem;
+  --letra-m: 1rem;
+  --letra-l: 1.1875rem;
+  --letra-xl: min(2.125rem, 11vw); // Al 200 % en un móvil, las palabras largas caben enteras.
+  --letra-cifra: min(2.5rem, 12vw);
+
+  --sombra: 0 1px 2px rgb(2 38 74 / 4%), 0 6px 20px rgb(2 38 74 / 5%);
+  --sombra-alta: 0 2px 6px rgb(2 38 74 / 6%), 0 16px 40px rgb(2 38 74 / 14%);
+  --ritmo: 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 2. ICONOS
+// Uso: <span class="icono icono-buscar" aria-hidden="true"></span>. Toman el color del texto.
+// Para añadir uno, pon su trazo (24 × 24) en el mapa. Los del menú se llaman como la ruta de su sección.
+// En un .scss: mask-image: var(--icono-buscar).
+// ---------------------------------------------------------------------------------------------------------------------
+$iconos: (
+  'bandeja':
+    'M3.5 13.5 6 5.6A1.5 1.5 0 0 1 7.4 4.5h9.2A1.5 1.5 0 0 1 18 5.6l2.5 7.9V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18zM3.5 13.5H8.5l1.2 2.5h4.6l1.2-2.5h5',
+  'clientes':
+    'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14.6c1.9.9 3 2.8 3 5.4',
+  'nuevo-pedido': 'M12 5v14M5 12h14',
+  'pedidos': 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5',
+  'metricas': 'M4 4v14.5A1.5 1.5 0 0 0 5.5 20H20M8.5 16v-3.5M13 16V8M17.5 16v-6',
+  'buscar': 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13M15.5 15.5 20 20',
+  'actualizar': 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.4M20 4v5.4h-5.4',
+  'volver': 'M19 12H5M11 6l-6 6 6 6',
+  'avanzar': 'M9 5l7 7-7 7',
+  'retroceder': 'M15 5l-7 7 7 7',
+  'desplegar': 'M6 9.5l6 6 6-6',
+  'salir': 'M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14M10 12h10M16.5 8l4 4-4 4',
+  'usuario': 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20.5c0-3.9 3.3-6.5 7.5-6.5s7.5 2.6 7.5 6.5',
+  'candado':
+    'M6.5 10.5h11A1.5 1.5 0 0 1 19 12v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2',
+  'telefono':
+    'M5 4h4l1.5 5-2 1.5a12 12 0 0 0 5 5l1.5-2 5 1.5v4c0 .6-.4 1-1 1A15 15 0 0 1 4 5c0-.6.4-1 1-1z',
+  'correo':
+    'M5 5.5h14A1.5 1.5 0 0 1 20.5 7v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17V7A1.5 1.5 0 0 1 5 5.5M4 6.5l8 6.5 8-6.5',
+  'enviar': 'M12 20V5M5.5 11 12 4.5l6.5 6.5',
+  'sin-conexion':
+    'M4 4l16 16M8.5 6.3A6 6 0 0 1 18 10.2a4 4 0 0 1 1.9 6.5M15.5 18H7a4.3 4.3 0 0 1-.7-8.5',
+  'quitar': 'M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5',
+  'corregir': 'M4.5 19.5l1-4L16 5l3 3L8.5 18.5zM13.5 7.5l3 3',
+  'servidor':
+    'M5.5 4h13A1.5 1.5 0 0 1 20 5.5V10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 10V5.5A1.5 1.5 0 0 1 5.5 4M5.5 12.5h13A1.5 1.5 0 0 1 20 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V14a1.5 1.5 0 0 1 1.5-1.5M8 7.75v.1M8 16.25v.1',
+  'velocidad': 'M4.8 18.5a9 9 0 1 1 14.4 0M12 14l4-4.5M12 14v.1',
+);
+// Signos blancos que van dentro de un círculo de color: etiquetas, avisos, sellos e historial.
+$signos: (
+  'visto': 'M6.5 12.5l4 4 7.5-8.5',
+  'aspa': 'M8 8l8 8M16 8l-8 8',
+  'agujas': 'M12 6.5v6l3.5 2.5',
+  'exclamacion': 'M12 6.5v6.5M12 17v.1',
+  'informacion': 'M12 11.5V17M12 7v.1',
+);
+
+@function svg($trazo, $color, $grosor) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23#{$color}' stroke-width='#{$grosor}' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='#{$trazo}'/%3E%3C/svg%3E");
+}
+
+:root {
+  @each $nombre, $trazo in $iconos {
+    --icono-#{$nombre}: #{svg($trazo, '000', 1.9)};
+  }
+  @each $nombre, $trazo in $signos {
+    --signo-#{$nombre}: #{svg($trazo, 'fff', 3)};
+  }
+  // Cubo isométrico: la silueta de una caja.
+  --cubo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3 36 11v18l-16 8L4 29V11z' stroke='%23000' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+// Para dibujar un icono con ::before o ::after. Después se elige con mask-image.
+@mixin icono {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.icono {
+  @include icono;
+  vertical-align: -0.25em;
+}
+
+// Icono dentro de un cuadro azul claro, para encabezar una tarjeta.
+.placa-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--primario);
+  background: var(--primario-suave);
+  border-radius: 0.875rem;
+  font-size: 1.125rem;
+}
+
+@each $nombre, $trazo in $iconos {
+  .icono-#{$nombre} {
+    mask-image: var(--icono-#{$nombre});
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3. ESTADOS
+// Uso: [attr.data-estado]="pedido.estado". Da los colores y el signo a lo que haya dentro. Un estado nuevo se añade aquí.
+// Los tres tonos vivos se distinguen también con daltonismo.
+// ---------------------------------------------------------------------------------------------------------------------
+@mixin tono($texto, $fondo, $vivo, $signo) {
+  --tono: #{$texto};
+  --tono-fondo: #{$fondo};
+  --tono-vivo: #{$vivo};
+  --tono-signo: var(--signo-#{$signo});
+}
+
+:root,
+[data-estado] {
+  @include tono(var(--texto-suave), #e8eef5, #6b7a8c, 'informacion');
+}
+
+[data-estado='PENDIENTE_RESERVA'],
+[data-estado='PENDIENTE'] {
+  @include tono(var(--atencion), var(--atencion-fondo), #d08300, 'agujas');
+}
+
+[data-estado='CONFIRMADO'],
+[data-estado='COMPLETADO'],
+[data-estado='ACTIVO'] {
+  @include tono(var(--exito), var(--exito-fondo), #12a07c, 'visto');
+}
+
+[data-estado='RECHAZADO'],
+[data-estado='CONFLICTO'] {
+  @include tono(var(--error), var(--error-fondo), #b3202a, 'aspa');
+}
+
+// Círculo del color del estado con su signo. Con forced-color-adjust, el alto contraste de Windows no lo borra.
+@mixin punto {
+  content: '';
+  flex: none;
+  background: var(--tono-vivo) var(--tono-signo) center / 78% no-repeat;
+  border-radius: 50%;
+  forced-color-adjust: none;
+}
+
+// Al pasar el ratón. En una pantalla táctil no se aplica, porque se quedaría puesto después de tocar.
+@mixin al-pasar {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 4. BOTONES
+// .boton: la acción principal de la pantalla, una sola. .boton-secundario: el resto. .boton-discreto: quitar, descartar…
+// .boton-claro: sobre azul oscuro. Valen para <button> y para <a>.
+// ---------------------------------------------------------------------------------------------------------------------
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hueco-s);
+  max-width: 100%;
+  min-height: var(--control);
+  padding: var(--hueco-s) min(1.25rem, 4vw);
+  color: var(--claro);
+  background: var(--primario);
+  border: 1px solid transparent; // Con los colores del sistema (alto contraste), el borde sí se ve.
+  border-radius: var(--radio);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word; // Si no cabe entero, el botón baja de línea antes que partir una palabra.
+  cursor: pointer;
+  transition:
+    color var(--ritmo),
+    background-color var(--ritmo),
+    transform var(--ritmo);
+
+  @include al-pasar {
+    background: var(--marca);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+    background: var(--texto-suave);
+  }
+}
+
+.boton-secundario {
+  color: var(--primario);
+  background: var(--primario-suave);
+
+  @include al-pasar {
+    color: var(--claro);
+    background: var(--primario);
+  }
+}
+
+.boton-discreto {
+  padding-inline: 0.75rem;
+  color: var(--texto-suave);
+  background: transparent;
+
+  @include al-pasar {
+    color: var(--titulo);
+    background: var(--primario-suave);
+  }
+}
+
+.boton-claro {
+  color: var(--marca);
+  background: var(--superficie);
+
+  @include al-pasar {
+    color: var(--marca);
+    background: var(--primario-suave);
+  }
+}
+
+.boton-grande {
+  min-height: 3.25rem;
+  padding-inline: min(1.75rem, 5vw);
+  font-size: 1.0625rem;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 5. CAMPOS
+// .campo: etiqueta, control y error. .entrada: envuelve un campo que lleva un icono delante.
+// .linea-busqueda: etiqueta arriba y, debajo, el campo con su botón dentro.
+// ---------------------------------------------------------------------------------------------------------------------
+.campo {
+  label {
+    display: block;
+    margin-bottom: 0.375rem;
+    color: var(--titulo);
+    font-size: var(--letra-s);
+    font-weight: 600;
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--hueco-s) 0.875rem;
+    color: var(--texto);
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-control);
+    border-radius: var(--radio);
+    font: inherit;
+    transition: border-color var(--ritmo);
+
+    &:hover {
+      border-color: var(--primario);
+    }
+
+    &[aria-invalid='true'] {
+      border: 2px solid var(--error);
+    }
+
+    &[readonly] {
+      background-color: var(--superficie-suave);
+    }
+  }
+
+  select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: var(--icono-desplegar);
+    background-position: right 0.75rem center;
+    background-size: 1.25rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+}
+
+.campo-error {
+  margin-top: 0.375rem;
+  color: var(--error);
+  font-size: var(--letra-s);
+  font-weight: 600;
+}
+
+.entrada {
+  position: relative;
+  display: block;
+
+  .icono {
+    position: absolute;
+    top: calc(50% - 0.625em);
+    left: 0.875rem;
+    color: var(--texto-suave);
+    pointer-events: none;
+  }
+
+  .campo & input {
+    padding-left: 2.75rem;
+  }
+}
+
+.linea-busqueda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-width: 40rem;
+
+  .campo {
+    display: contents;
+  }
+
+  label,
+  .campo-error {
+    grid-column: 1 / -1;
+  }
+
+  // El campo ocupa las dos columnas y el botón queda encima, a la derecha.
+  .entrada {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .boton {
+    grid-area: 2 / 2;
+    z-index: 1;
+    margin: 0.375rem;
+    --foco: var(--marca-viva);
+  }
+
+  .campo input {
+    min-height: 3.5rem;
+    padding-right: 8.5rem;
+    border-radius: 1.125rem;
+  }
+
+  @container (max-width: 21em) {
+    .campo input {
+      padding-right: 0.5rem;
+    }
+
+    .boton {
+      grid-area: 4 / 1 / 5 / 3;
+      margin: var(--hueco-s) 0 0;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 6. AVISOS Y ESPERAS
+// .aviso informa; con .aviso-atencion, .aviso-error o .aviso-exito cambia de tono. El icono sale solo.
+// .cargando: texto con la rueda de espera. .esqueleto: silueta de la lista que está llegando.
+// .vacio: mensaje de una lista sin nada, con la caja vacía encima. Con .fallo, un error que deja la página sin datos.
+// ---------------------------------------------------------------------------------------------------------------------
+.aviso {
+  @include tono(var(--texto), var(--primario-suave), var(--primario), 'informacion');
+  position: relative;
+  padding: 0.875rem var(--lado) 0.875rem calc(var(--lado) + 2.25rem);
+  color: var(--texto);
+  background: var(--tono-fondo);
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  text-align: left;
+
+  &::before {
+    @include punto;
+    position: absolute;
+    top: 0.875rem;
+    left: var(--lado);
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.aviso-atencion {
+  @include tono(var(--atencion), var(--atencion-fondo), #d08300, 'exclamacion');
+}
+
+.aviso-error {
+  @include tono(var(--error), var(--error-fondo), #b3202a, 'exclamacion');
+}
+
+.cargando::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: var(--hueco-s);
+  vertical-align: -0.125em;
+  border: 2px solid var(--borde);
+  border-top-color: var(--primario);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+.esqueleto {
+  height: 27.75rem;
+  background: linear-gradient(100deg, #e1e9f2 30%, #f5f8fc 50%, #e1e9f2 70%) 0 / 300% 100%;
+  border-radius: var(--radio-tarjeta);
+  mask: repeating-linear-gradient(#000 0 4rem, transparent 0 4.75rem);
+  // Si la respuesta llega enseguida, no llega a verse.
+  animation:
+    aparecer 0.3s 0.2s backwards,
+    brillar 1.4s linear infinite;
+}
+
+.vacio {
+  padding: var(--hueco-l) 0;
+  color: var(--texto-suave);
+  font-size: var(--letra-l);
+  text-align: center;
+
+  &::before {
+    content: '';
+    display: block;
+    width: min(16rem, 70%);
+    aspect-ratio: 257 / 212;
+    margin: 0 auto var(--hueco-m);
+    background: url('/ilustraciones/caja-abierta.svg') center / contain no-repeat;
+  }
+}
+
+.fallo {
+  @include tono(var(--error), var(--error-fondo), #b3202a, 'exclamacion');
+  position: relative;
+  color: var(--tono);
+  font-weight: 600;
+
+  &::after {
+    @include punto;
+    position: absolute;
+    top: var(--hueco-m);
+    left: calc(50% + min(4rem, 17%));
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 0.25rem solid var(--superficie);
+    background-origin: border-box;
+    box-shadow: var(--sombra-alta);
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes brillar {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes crecer {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 7. ETIQUETAS, CUBOS Y SELLOS
+// .etiqueta: estado en una línea. .cubo: caja con la inicial del cliente; .cubo-carton, un producto.
+// .sello: círculo grande con el signo del estado, sobre una ilustración.
+// ---------------------------------------------------------------------------------------------------------------------
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem min(0.75rem, 2.5vw) 0.25rem 0.3125rem;
+  color: var(--tono);
+  background: var(--tono-fondo);
+  border: 1px solid transparent;
+  border-radius: 2rem;
+  font-size: var(--letra-s);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+
+  &::before {
+    @include punto;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.cubo {
+  // Cara de arriba, derecha e izquierda.
+  --arriba: #dcebfe;
+  --derecha: #c3dbfa;
+  --izquierda: #a5c8f5;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--marca-oscura);
+  background: conic-gradient(
+    from -63.43deg,
+    var(--arriba) 126.87deg,
+    var(--derecha) 0 243.43deg,
+    var(--izquierda) 0
+  );
+  mask: var(--cubo) center / contain no-repeat;
+  forced-color-adjust: none;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cubo-carton {
+  --arriba: #fbd9b0;
+  --derecha: #f0bd86;
+  --izquierda: #dda267;
+}
+
+.cubo-grande {
+  width: 6rem;
+  height: 6rem;
+  font-size: 2.25rem;
+}
+
+// En un móvil con el texto al 200 %, el cubo y la flecha, que solo adornan, dejan su sitio al nombre.
+@container (max-width: 17em) {
+  .cubo:not(.cubo-grande),
+  .tarjeta-enlace::after {
+    display: none !important;
+  }
+}
+
+.sello {
+  @include punto;
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  border: 0.3125rem solid var(--superficie);
+  box-shadow: var(--sombra-alta);
+  background-origin: border-box;
+  animation: crecer 0.45s 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) backwards;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 8. TARJETAS Y PORTADAS
+// .tarjeta: papel blanco; .tarjeta-enlace si se pulsa entera. .noche: azul de la marca con la rejilla, para lo que manda
+// en la página. .portada: franja de arriba, con texto e ilustración.
+// ---------------------------------------------------------------------------------------------------------------------
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hueco-m);
+  min-width: 0;
+  padding: var(--lado);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra);
+}
+
+.tarjeta-enlace {
+  flex-direction: row;
+  align-items: center;
+  padding: var(--hueco-m);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--ritmo),
+    box-shadow var(--ritmo),
+    transform var(--ritmo);
+
+  &::after {
+    @include icono;
+    mask-image: var(--icono-avanzar);
+    color: var(--borde-control);
+    transition: transform var(--ritmo);
+  }
+
+  @include al-pasar {
+    border-color: var(--marca-viva);
+    box-shadow: var(--sombra-alta);
+    transform: translateY(-2px);
+
+    &::after {
+      color: var(--primario);
+      transform: translateX(3px);
+    }
+  }
+}
+
+.noche {
+  --titulo: var(--claro);
+  --foco: var(--claro);
+  color: var(--claro);
+  background: var(--rejilla), var(--degradado);
+}
+
+.portada {
+  display: grid;
+  align-items: center;
+  gap: var(--hueco-l) var(--hueco-xl);
+  padding: min(2rem, 6vw);
+  border-radius: var(--radio-panel);
+
+  h1 {
+    margin: 0;
+  }
+
+  @container (min-width: 45em) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 2rem 2.5rem;
+  }
+}
+
+.entradilla {
+  max-width: 34rem;
+  font-size: var(--letra-l);
+
+  .noche & {
+    color: var(--claro-suave);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 9. LISTAS Y TABLAS
+// .rejilla: <ul> de tarjetas, tantas por fila como quepan. .filas: <ul> con un .fila en cada <li>.
+// .tabla: <ul> de filas alineadas en columnas. La pantalla dice cuáles en --columnas; en el móvil, cada fila se apila.
+// ---------------------------------------------------------------------------------------------------------------------
+.rejilla {
+  display: grid;
+  // El min() evita que una columna se salga de la pantalla con el texto al 200 % (R4-08).
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ancho-minimo, 19rem)), 1fr));
+  gap: var(--hueco-m);
+  list-style: none;
+
+  .tarjeta-enlace {
+    height: 100%; // Todas las de una fila, igual de altas.
+  }
+}
+
+.filas {
+  list-style: none;
+
+  > li + li {
+    border-top: 1px solid var(--borde);
+  }
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 0;
+}
+
+.fila-texto {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.nombre {
+  display: block;
+  color: var(--titulo);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.detalle {
+  display: block;
+  color: var(--texto-suave);
+  font-size: var(--letra-s);
+}
+
+.tabla {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra);
+
+  ul {
+    list-style: none;
+  }
+
+  li + li {
+    border-top: 1px solid var(--borde);
+  }
+
+  // Las esquinas siguen a la tabla. Con overflow: hidden se cortaría el contorno del foco.
+  li:last-child .tabla-fila {
+    border-radius: 0 0 calc(var(--radio-tarjeta) - 1px) calc(var(--radio-tarjeta) - 1px);
+  }
+}
+
+.tabla-cabecera {
+  display: none;
+  padding: 0.75rem var(--lado);
+  color: var(--texto-suave);
+  background: var(--superficie-suave);
+  border-bottom: 1px solid var(--borde);
+  border-radius: calc(var(--radio-tarjeta) - 1px) calc(var(--radio-tarjeta) - 1px) 0 0;
+  font-size: var(--letra-xs);
+  font-weight: 600;
+}
+
+.tabla-fila {
+  display: grid;
+  align-items: center;
+  gap: 0.375rem var(--hueco-m);
+  padding: 0.875rem var(--lado);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--ritmo);
+
+  @include al-pasar {
+    background: var(--primario-suave);
+  }
+}
+
+@container (min-width: 50em) {
+  .tabla-cabecera,
+  .tabla-fila {
+    display: grid;
+    grid-template-columns: var(--columnas);
+    gap: clamp(1rem, 4cqi - 1.5rem, 2.5rem);
+  }
+
+  .tabla-fila {
+    min-height: 3.75rem;
+    padding-block: var(--hueco-s);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 10. DATOS
+// <dl class="datos"> con un <div> por pareja, en fila mientras quepan.
+// ---------------------------------------------------------------------------------------------------------------------
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hueco-m) var(--hueco-xl);
+
+  dt {
+    color: var(--texto-suave);
+    font-size: var(--letra-s);
+  }
+
+  dd {
+    color: var(--titulo);
+    font-weight: 600;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 11. PÁGINA
+// .cabecera-pagina: título y acciones. .escena: ilustración, título y acciones en el centro de la página, para los
+// resultados y las páginas sin contenido.
+// ---------------------------------------------------------------------------------------------------------------------
+.cabecera-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hueco-m) var(--hueco-l);
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hueco-s);
+  min-height: var(--control);
+  color: var(--primario);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+
+    .icono {
+      transform: translateX(-3px);
+    }
+  }
+
+  .icono {
+    transition: transform var(--ritmo);
+  }
+}
+
+.acciones,
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.paginacion {
+  justify-content: center;
+}
+
+.escena {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: var(--hueco-l);
+  padding: var(--hueco-l) 0;
+  text-align: center;
+
+  p {
+    max-width: 34rem;
+  }
+
+  .acciones {
+    justify-content: center;
+  }
+
+  .acciones .boton {
+    flex: 1 0 auto;
+  }
+}
+
+.ilustracion {
+  position: relative;
+  width: min(20rem, 75%);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .sello {
+    position: absolute;
+    top: 0;
+    right: 4%;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 12. UTILIDADES
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Cifras del mismo ancho, para que las columnas de números queden alineadas.
+.cifras {
+  font-variant-numeric: tabular-nums;
+  text-wrap: wrap; // Un título con las líneas igualadas partiría el código por su guion.
+}
+
+// Primer botón de la página: solo se ve al llegar con el teclado.
+.saltar {
+  position: absolute;
+  top: var(--hueco-s);
+  left: var(--hueco-s);
+  z-index: 3;
+
+  &:not(:focus) {
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+// Texto que solo oye quien usa un lector de pantalla.
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cargando::before {
+    animation: girar 4s linear infinite !important;
+  }
+}
+
+// Alto contraste del sistema: los iconos son un fondo recortado y Windows quita los fondos.
+@media (forced-colors: active) {
+  .icono,
+  .tarjeta-enlace::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

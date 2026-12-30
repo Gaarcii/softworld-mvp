@@ -1,163 +1,232 @@
 @if (borrador.registrado(); as pedido) {
-  <h1 id="resultado" tabindex="-1">Pedido {{ pedido.id }} registrado</h1>
-  <dl>
-    <dt>Cliente</dt>
-    <dd>{{ pedido.clienteNombre }} ({{ pedido.clienteId }})</dd>
-    <dt>Estado</dt>
-    <dd>{{ nombreEstado[pedido.estado] }}</dd>
-    <dt>Productos</dt>
-    <dd>{{ pedido.lineas.length }}</dd>
-    <dt>Registrado</dt>
-    <dd>{{ pedido.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
-  </dl>
-  <p><a [routerLink]="['/pedidos', pedido.id]">Ver el pedido y su seguimiento</a></p>
-  <button type="button" class="boton" (click)="empezarOtro()">Crear otro pedido</button>
+  <div class="escena">
+    <div class="ilustracion" data-estado="COMPLETADO">
+      <img src="ilustraciones/caja.svg" alt="" width="257" height="196" />
+      <span class="sello"></span>
+    </div>
+    <h1 id="resultado" class="cifras" tabindex="-1">Pedido {{ pedido.id }} registrado</h1>
+    <dl class="datos tarjeta">
+      <div>
+        <dt>Cliente</dt>
+        <dd>{{ pedido.clienteNombre }} ({{ pedido.clienteId }})</dd>
+      </div>
+      <div>
+        <dt>Productos</dt>
+        <dd>{{ pedido.lineas.length }}</dd>
+      </div>
+      <div>
+        <dt>Registrado</dt>
+        <dd>{{ pedido.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      <div class="ancho">
+        <dt class="solo-lector">Estado</dt>
+        <dd>
+          <span class="etiqueta" [attr.data-estado]="pedido.estado">
+            {{ nombreEstado[pedido.estado] }}
+          </span>
+        </dd>
+      </div>
+    </dl>
+    <div class="acciones">
+      <a class="boton boton-grande" [routerLink]="['/pedidos', pedido.id]">
+        Ver el pedido y su seguimiento
+      </a>
+      <button type="button" class="boton boton-secundario boton-grande" (click)="empezarOtro()">
+        Crear otro pedido
+      </button>
+    </div>
+  </div>
 } @else if (borrador.enCola(); as pedido) {
   @if (pedido.sincronizacion === 'CONFLICTO') {
-    <h1 id="resultado" tabindex="-1">El pedido no se ha podido registrar</h1>
-    <p class="aviso aviso-error">{{ pedido.problema?.mensaje }}</p>
-    <button type="button" class="boton" (click)="corregir(pedido)">Corregir el pedido</button>
+    <div class="escena">
+      <div class="ilustracion" data-estado="CONFLICTO">
+        <img src="ilustraciones/caja-abierta.svg" alt="" width="257" height="212" />
+        <span class="sello"></span>
+      </div>
+      <h1 id="resultado" tabindex="-1">El pedido no se ha podido registrar</h1>
+      <p class="aviso aviso-error">{{ pedido.problema?.mensaje }}</p>
+      <button type="button" class="boton boton-grande" (click)="corregir(pedido)">
+        Corregir el pedido
+      </button>
+    </div>
   } @else {
-    <h1 id="resultado" tabindex="-1">Pedido guardado en este dispositivo</h1>
-    <p class="aviso">
-      El servidor no ha confirmado que lo ha recibido, así que aún no tiene el stock confirmado. Se
-      enviará solo al recuperar la conexión, sin duplicarse: no hace falta que lo repitas.
-    </p>
-    <p><a routerLink="/pedidos">Ver los pedidos pendientes de enviar</a></p>
-    <button type="button" class="boton" (click)="empezarOtro()">Crear otro pedido</button>
+    <div class="escena">
+      <div class="ilustracion" data-estado="PENDIENTE">
+        <img src="ilustraciones/movil.svg" alt="" width="278" height="282" />
+        <span class="sello"></span>
+      </div>
+      <h1 id="resultado" tabindex="-1">Pedido guardado en este dispositivo</h1>
+      <p class="entradilla">
+        El servidor no ha confirmado que lo ha recibido, así que aún no tiene el stock confirmado.
+        Se enviará solo al recuperar la conexión, sin duplicarse: no hace falta que lo repitas.
+      </p>
+      <div class="acciones">
+        <a class="boton boton-grande" routerLink="/pedidos">
+          Ver los pedidos pendientes de enviar
+        </a>
+        <button type="button" class="boton boton-secundario boton-grande" (click)="empezarOtro()">
+          Crear otro pedido
+        </button>
+      </div>
+    </div>
   }
 } @else {
   <h1>Nuevo pedido</h1>
   <p role="status">
-    {{ borrador.recuperado() ? 'Hemos recuperado el pedido que tenías a medias.' : '' }}
+    @if (borrador.recuperado()) {
+      Hemos recuperado el pedido que tenías a medias.
+    }
   </p>
 
-  <section aria-labelledby="titulo-cliente">
-    <h2 id="titulo-cliente">Cliente</h2>
-    @if (borrador.cliente(); as cliente) {
-      <p class="elegido">
-        <span
-          ><strong>{{ cliente.nombre }}</strong> {{ cliente.id }}</span
-        >
-        @if (!borrador.bloqueado()) {
-          <button type="button" class="boton boton-secundario" (click)="cambiarCliente()">
-            Cambiar cliente
-          </button>
-        }
-      </p>
-    } @else {
-      <app-buscador
-        #clientes
-        recurso="clientes"
-        etiqueta="Nombre o código del cliente"
-        accion="Elegir"
-        [describir]="describirCliente"
-        (elegido)="elegirCliente($event)"
-      />
-    }
-    <p class="campo-error" role="alert">{{ errorCliente() }}</p>
-  </section>
-
-  <!-- inert: mientras no se sepa si el pedido llegó, no se le pueden añadir productos. -->
-  <section aria-labelledby="titulo-productos" [inert]="borrador.bloqueado()">
-    <h2 id="titulo-productos">Añadir productos</h2>
-    <app-buscador
-      #productos
-      recurso="productos"
-      etiqueta="Descripción o código del producto"
-      accion="Añadir"
-      [describir]="describirProducto"
-      (elegido)="anadir($event)"
-    />
-  </section>
-
-  <section aria-labelledby="titulo-lineas">
-    <h2 id="titulo-lineas" tabindex="-1">Productos del pedido ({{ borrador.lineas().length }})</h2>
-    <p role="status">{{ avisoLineas() }}</p>
-    <p class="campo-error" role="alert">{{ errorLineas() }}</p>
-    @if (borrador.lineas().length > 0) {
-      <ul>
-        @for (linea of borrador.lineas(); track linea.producto.id) {
-          @let id = linea.producto.id;
-          @let error = errorDe(linea);
-          @let aviso = avisoDe(linea);
-          <li>
-            <div class="producto">
-              <strong>{{ linea.producto.descripcion }}</strong>
-              <span>{{ id }} · {{ disponible(linea.producto) }}</span>
-            </div>
-            <div class="campo">
-              <label [for]="'cantidad-' + id">
-                Cantidad ({{ linea.producto.unidad }})
-                <span class="solo-lector">de {{ linea.producto.descripcion }}</span>
-              </label>
-              <input
-                #cantidad
-                [id]="'cantidad-' + id"
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                [value]="linea.cantidad"
-                [readOnly]="borrador.bloqueado()"
-                (input)="borrador.cambiarCantidad(id, cantidad.value)"
-                [attr.aria-invalid]="error ? true : null"
-                [attr.aria-describedby]="error || aviso ? 'nota-' + id : null"
-              />
-            </div>
+  <div class="columnas">
+    <div class="pasos">
+      <section
+        class="tarjeta"
+        [attr.data-estado]="borrador.cliente() ? 'COMPLETADO' : null"
+        aria-labelledby="titulo-cliente"
+      >
+        <h2 id="titulo-cliente">Cliente</h2>
+        @if (borrador.cliente(); as cliente) {
+          <div class="elegido">
+            <span class="cubo" aria-hidden="true">{{ cliente.nombre.charAt(0) }}</span>
+            <span class="fila-texto">
+              <strong class="nombre">{{ cliente.nombre }}</strong>
+              <span class="detalle cifras">{{ cliente.id }}</span>
+            </span>
             @if (!borrador.bloqueado()) {
-              <button
-                type="button"
-                class="boton boton-secundario"
-                [attr.aria-label]="'Quitar ' + linea.producto.descripcion"
-                (click)="quitar(linea)"
-              >
-                Quitar
+              <button type="button" class="boton boton-secundario" (click)="cambiarCliente()">
+                Cambiar cliente
               </button>
             }
-            @if (error || aviso) {
-              <p class="campo-error nota" [id]="'nota-' + id">{{ error || aviso }}</p>
-            }
-          </li>
+          </div>
+        } @else {
+          <app-buscador
+            #clientes
+            recurso="clientes"
+            etiqueta="Nombre o código del cliente"
+            accion="Elegir"
+            [describir]="describirCliente"
+            (elegido)="elegirCliente($event)"
+          />
         }
-      </ul>
-    }
-  </section>
+        <p class="campo-error" role="alert">{{ errorCliente() }}</p>
+      </section>
 
-  <div role="alert">
-    @if (borrador.sinConfirmar()) {
-      <p class="aviso aviso-error">
-        {{ borrador.problema()?.mensaje }} No sabemos si el pedido ha llegado a registrarse.
-        Reenvíalo sin miedo: si ya había llegado, no se duplicará.
-      </p>
-    } @else if (borrador.problema()) {
-      <p class="aviso aviso-error">{{ borrador.problema()?.mensaje }}</p>
-    }
-  </div>
+      <!-- inert: mientras no se sepa si el pedido llegó, no se le pueden añadir productos. -->
+      <section
+        class="tarjeta"
+        [attr.data-estado]="borrador.lineas().length > 0 ? 'COMPLETADO' : null"
+        aria-labelledby="titulo-productos"
+        [inert]="borrador.bloqueado()"
+      >
+        <h2 id="titulo-productos">Añadir productos</h2>
+        <app-buscador
+          #productos
+          recurso="productos"
+          etiqueta="Descripción o código del producto"
+          accion="Añadir"
+          [describir]="describirProducto"
+          (elegido)="anadir($event)"
+        />
+      </section>
+    </div>
 
-  <div class="acciones">
-    <button
-      type="button"
-      class="boton"
-      [attr.aria-disabled]="borrador.enviando() ? true : null"
-      (click)="guardar()"
-    >
-      @if (borrador.enviando()) {
-        Guardando…
-      } @else if (borrador.sinConfirmar()) {
-        Reenviar pedido
-      } @else {
-        Guardar pedido
-      }
-    </button>
-    @if (!borrador.bloqueado() && (borrador.cliente() || borrador.lineas().length > 0)) {
-      <button type="button" class="boton boton-secundario" (click)="empezarOtro()">
-        Vaciar pedido
-      </button>
-    }
-    @if (borrador.sinConfirmar()) {
-      <button type="button" class="boton boton-secundario" (click)="empezarOtro()">
-        Descartar y empezar otro
-      </button>
-    }
+    <div class="tarjeta albaran">
+      <section aria-labelledby="titulo-lineas">
+        <h2 id="titulo-lineas" class="noche" tabindex="-1">
+          Productos del pedido ({{ borrador.lineas().length }})
+        </h2>
+        <p role="status">{{ avisoLineas() }}</p>
+        <p class="campo-error" role="alert">{{ errorLineas() }}</p>
+        @if (borrador.lineas().length > 0) {
+          <ul class="filas">
+            @for (linea of borrador.lineas(); track linea.producto.id) {
+              @let id = linea.producto.id;
+              @let error = errorDe(linea);
+              @let aviso = avisoDe(linea);
+              <li class="fila">
+                <span class="cubo cubo-carton" aria-hidden="true"></span>
+                <div class="fila-texto">
+                  <strong class="nombre">{{ linea.producto.descripcion }}</strong>
+                  <span class="detalle cifras">{{ id }} · {{ disponible(linea.producto) }}</span>
+                </div>
+                <div class="campo">
+                  <label [for]="'cantidad-' + id">
+                    Cantidad ({{ linea.producto.unidad }})
+                    <span class="solo-lector">de {{ linea.producto.descripcion }}</span>
+                  </label>
+                  <input
+                    #cantidad
+                    [id]="'cantidad-' + id"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    [value]="linea.cantidad"
+                    [readOnly]="borrador.bloqueado()"
+                    (input)="borrador.cambiarCantidad(id, cantidad.value)"
+                    [attr.aria-invalid]="error ? true : null"
+                    [attr.aria-describedby]="error || aviso ? 'nota-' + id : null"
+                  />
+                </div>
+                @if (!borrador.bloqueado()) {
+                  <button
+                    type="button"
+                    class="boton boton-discreto"
+                    [attr.aria-label]="'Quitar ' + linea.producto.descripcion"
+                    (click)="quitar(linea)"
+                  >
+                    <span class="icono icono-quitar" aria-hidden="true"></span>
+                    Quitar
+                  </button>
+                }
+                @if (error || aviso) {
+                  <p class="campo-error nota" [id]="'nota-' + id">{{ error || aviso }}</p>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="vacio">Aquí verás los productos que añadas, con su cantidad.</p>
+        }
+      </section>
+
+      <div class="cierre">
+        <div role="alert">
+          @if (borrador.sinConfirmar()) {
+            <p class="aviso aviso-error">
+              {{ borrador.problema()?.mensaje }} No sabemos si el pedido ha llegado a registrarse.
+              Reenvíalo sin miedo: si ya había llegado, no se duplicará.
+            </p>
+          } @else if (borrador.problema()) {
+            <p class="aviso aviso-error">{{ borrador.problema()?.mensaje }}</p>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="boton boton-grande"
+          [attr.aria-disabled]="borrador.enviando() ? true : null"
+          (click)="guardar()"
+        >
+          @if (borrador.enviando()) {
+            Guardando…
+          } @else if (borrador.sinConfirmar()) {
+            Reenviar pedido
+          } @else {
+            Guardar pedido
+          }
+        </button>
+        @if (!borrador.bloqueado() && (borrador.cliente() || borrador.lineas().length > 0)) {
+          <button type="button" class="boton boton-discreto" (click)="empezarOtro()">
+            Vaciar pedido
+          </button>
+        }
+        @if (borrador.sinConfirmar()) {
+          <button type="button" class="boton boton-discreto" (click)="empezarOtro()">
+            Descartar y empezar otro
+          </button>
+        }
+      </div>
+    </div>
   </div>
 }

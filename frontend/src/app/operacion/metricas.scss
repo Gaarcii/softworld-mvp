@@ -1,36 +1,192 @@
-h2 {
-  margin: 1.5rem 0 0.75rem;
-  font-size: 1.25rem;
+.actualizar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hueco-s) var(--hueco-m);
+  color: var(--texto-suave);
 }
 
-dl {
+.tablero,
+.hora,
+.control dl {
   display: grid;
-  // El min() evita que la tarjeta se salga de la pantalla con el texto al 200 % (R4-08).
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 0.75rem;
-  margin: 0;
-
-  div {
-    padding: 1rem;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-  }
+  gap: var(--hueco-l);
 }
 
-dd {
-  margin: 0;
-  font-size: 1.75rem;
+dt {
+  color: var(--texto-suave);
   font-weight: 600;
+  line-height: 1.35;
+}
+
+.cifra {
+  margin-top: var(--hueco-xs);
+  color: var(--titulo);
+  font-size: var(--letra-cifra);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
 .nota {
-  font-size: 0.875rem;
-  font-weight: normal;
+  margin-top: var(--hueco-s);
+  color: var(--texto-suave);
+  font-size: var(--letra-s);
+}
+
+.barra {
+  display: flex;
+  gap: 3px;
+  forced-color-adjust: none;
+
+  span {
+    min-width: 0.5rem;
+    height: 1.125rem;
+    background: var(--tono-vivo);
+
+    &:first-child {
+      border-radius: 1rem 0 0 1rem;
+    }
+
+    &:last-child {
+      border-radius: 0 1rem 1rem 0;
+    }
+
+    &:only-child {
+      border-radius: 1rem;
+    }
+  }
+}
+
+// En el móvil, un estado por línea con su cifra a la derecha.
+.estados {
+  display: grid;
+  gap: 0.75rem;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--hueco-m);
+  }
+}
+
+.espera > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hueco-m);
+  padding: 0.875rem 1.25rem;
+  background: var(--superficie-suave);
+  border-radius: var(--radio);
+
+  &[data-estado] {
+    background: var(--tono-fondo);
+
+    dt,
+    dd {
+      color: var(--tono);
+    }
+  }
+
+  dt {
+    flex: 1 1 8rem;
+  }
+
+  .cifra {
+    margin: 0;
+    font-size: 1.75rem;
+  }
+}
+
+.control {
+  dt,
+  .nota {
+    color: var(--claro-suave);
+  }
+
+  .grande .cifra {
+    font-size: min(5.5rem, 22vw);
+    line-height: 1;
+  }
 }
 
 .mal {
-  color: var(--error);
-  background: var(--error-fondo);
-  border-color: var(--error);
+  --degradado: linear-gradient(115deg, #6b0d13, var(--error));
+}
+
+// Nombre, cifra, nota y medidor comparten las filas de la rejilla: quedan a la misma altura en todas las tarjetas.
+.hora .tarjeta {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  gap: 0;
+
+  dt {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+}
+
+// Medidor: el relleno crece hasta el objetivo de 3000 ms.
+.medidor {
+  height: 0.5rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  background: var(--primario-suave);
+  border-radius: 1rem;
+  forced-color-adjust: none;
+
+  span {
+    display: block;
+    width: min(100%, var(--tiempo) / 3000 * 100%);
+    height: 100%;
+    background: var(--primario);
+    border-radius: inherit;
+
+    &.pasado {
+      background: var(--error);
+    }
+  }
+}
+
+@container (min-width: 30em) {
+  .hora {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@container (min-width: 34em) and (max-width: 55.99em) {
+  .control dl {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+}
+
+@container (min-width: 42em) {
+  .estados {
+    grid-template-columns: repeat(3, auto);
+
+    > div {
+      display: block;
+    }
+  }
+}
+
+@container (min-width: 56em) {
+  .hora {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .tablero {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+
+    .tarjeta {
+      justify-content: space-between;
+      padding: 2rem;
+    }
+  }
 }

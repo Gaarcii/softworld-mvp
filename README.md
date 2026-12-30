@@ -14,7 +14,7 @@ el almacén reserva stock y el comercial ve el estado.
 | `frontend/` | PWA · Angular |
 | `docs/adr/` | Registro de decisiones de arquitectura |
 | `docs/contexto-caso.md` | Contexto del caso y requisitos |
-| `scripts/` | Datos sintéticos: carga, usuarios y casos preparados (`scripts/README.md`) |
+| `scripts/` | Datos sintéticos: carga, usuarios y casos preparados (`scripts/README.md`). Iconos de la PWA a partir del logo (`generar-iconos.py`) |
 
 ## Requisitos previos
 

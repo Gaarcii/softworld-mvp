@@ -1,17 +1,5 @@
-// Base común de la PWA. Los colores y medidas son variables para que el sistema de diseño (memoria, apartado 9)
-// pueda cambiarlos aquí sin tocar las pantallas. Todos los textos superan el contraste 4,5:1 (R4-08).
-:root {
-  --fondo: #f6f7f9;
-  --superficie: #ffffff;
-  --texto: #1b2430;
-  --borde: #75808f;
-  --primario: #1d4f91;
-  --primario-oscuro: #153b6d;
-  --error: #a3161d;
-  --error-fondo: #fdecec;
-  --aviso-fondo: #e8f0fb;
-  --radio: 0.375rem;
-}
+// Base de la página. Los colores, los botones y el resto de piezas comunes están en el sistema de diseño.
+@use './sistema-diseno';
 
 *,
 *::before,
@@ -19,94 +7,88 @@
   box-sizing: border-box;
 }
 
-// Tamaños en rem: respetan el texto ampliado del navegador hasta el 200 %.
+// Al tabular en el móvil, lo que recibe el foco no se queda debajo del menú inferior (WCAG 2.4.11).
+// La condición es la misma que coloca el menú abajo, en marco.scss.
+@media (min-width: 20em) and (max-width: 47.99em) and (min-height: 30em) {
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
 body {
   margin: 0;
   color: var(--texto);
-  background: var(--fondo);
-  font-family: system-ui, sans-serif;
+  background: var(--marca-oscura);
+  font-family: Figtree, system-ui, sans-serif;
   line-height: 1.5;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere; // Un correo o un código largo se parte antes que salirse de la pantalla.
+}
+
+// La separación entre piezas la pone quien las contiene, con gap.
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2 {
+  color: var(--titulo);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 h1 {
-  margin: 0 0 1rem;
-  font-size: 1.625rem;
-  line-height: 1.25;
+  font-size: var(--letra-xl);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: var(--letra-l);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+a:not([class]) {
+  color: var(--primario);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--marca);
+  }
 }
 
 :focus-visible {
-  outline: 3px solid var(--primario);
+  outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
 
-.boton {
-  min-height: 2.75rem;
-  padding: 0.5rem 1.25rem;
-  color: #ffffff;
-  background: var(--primario);
-  border: 1px solid var(--primario);
-  border-radius: var(--radio);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--primario-oscuro);
-  }
-
-  &[aria-disabled='true'] {
-    cursor: progress;
-  }
+// Regiones que esperan un mensaje para el lector de pantalla: vacías, no dejan hueco.
+[role='status']:empty,
+[role='alert']:empty {
+  position: absolute;
 }
 
-.boton-secundario {
-  color: var(--primario);
-  background: var(--superficie);
+// Cada pantalla: una columna con sus piezas separadas por igual, a lo ancho de la hoja.
+main > router-outlet + * {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--hueco-l);
+  width: 100%;
+  max-width: 100rem;
+  margin: 0 auto;
+  animation: aparecer 0.3s ease-out;
 
-  &:hover {
-    color: #ffffff;
+  // «Reintentar», debajo del dibujo del fallo.
+  > .boton {
+    align-self: center;
   }
-}
-
-.campo {
-  margin-bottom: 1.25rem;
-
-  label {
-    display: block;
-    margin-bottom: 0.25rem;
-    font-weight: 600;
-  }
-
-  input {
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
-    color: inherit;
-    background: var(--superficie);
-    border: 1px solid var(--borde);
-    border-radius: var(--radio);
-    font: inherit;
-
-    &[aria-invalid='true'] {
-      border: 2px solid var(--error);
-    }
-  }
-}
-
-.campo-error {
-  margin: 0.25rem 0 0;
-  color: var(--error);
-}
-
-.aviso {
-  margin: 0 0 1.25rem;
-  padding: 0.75rem 1rem;
-  background: var(--aviso-fondo);
-  border-left: 4px solid var(--primario);
-}
-
-.aviso-error {
-  background: var(--error-fondo);
-  border-left-color: var(--error);
 }

@@ -1,26 +1,35 @@
-<form role="search" [attr.aria-label]="etiqueta()" (submit)="buscar($event)" novalidate>
+<form
+  class="linea-busqueda"
+  role="search"
+  [attr.aria-label]="etiqueta()"
+  (submit)="buscar($event)"
+  novalidate
+>
   <div class="campo">
     <label [for]="recurso() + '-q'">{{ etiqueta() }}</label>
-    <input
-      #campo
-      [id]="recurso() + '-q'"
-      type="search"
-      autocomplete="off"
-      [value]="texto()"
-      (input)="texto.set(campo.value)"
-      [attr.aria-invalid]="errorTexto() ? true : null"
-      [attr.aria-describedby]="errorTexto() ? recurso() + '-q-error' : null"
-    />
+    <span class="entrada">
+      <span class="icono icono-buscar" aria-hidden="true"></span>
+      <input
+        #campo
+        [id]="recurso() + '-q'"
+        type="search"
+        autocomplete="off"
+        [value]="texto()"
+        (input)="texto.set(campo.value)"
+        [attr.aria-invalid]="errorTexto() ? true : null"
+        [attr.aria-describedby]="errorTexto() ? recurso() + '-q-error' : null"
+      />
+    </span>
     @if (errorTexto(); as mensaje) {
       <p class="campo-error" [id]="recurso() + '-q-error'">{{ mensaje }}</p>
     }
   </div>
-  <button type="submit" class="boton boton-secundario">Buscar</button>
+  <button type="submit" class="boton">Buscar</button>
 </form>
 
 <div role="alert">
   @if (sinRed()) {
-    <p class="aviso">
+    <p class="aviso aviso-atencion">
       Sin conexión. Solo aparece lo que ya has consultado en esta sesión, y la disponibilidad puede
       haber cambiado.
     </p>
@@ -30,21 +39,30 @@
 </div>
 @if (problema()) {
   <button type="button" class="boton boton-secundario" (click)="resultados.reload()">
+    <span class="icono icono-actualizar" aria-hidden="true"></span>
     Reintentar búsqueda
   </button>
 }
 
-<p #estado role="status" tabindex="-1">{{ resumen() }}</p>
+<p #estado role="status" tabindex="-1" [class.cargando]="resultados.isLoading()">{{ resumen() }}</p>
 
 @if (elementos().length > 0) {
-  <ul>
+  <ul class="rejilla">
     @for (elemento of elementos(); track elemento.id) {
       @let texto = describir()(elemento);
+      <!-- De un producto llega «PRD-0042 · Disponible: 35 caja»: lo disponible se enseña aparte. -->
+      @let datos = texto.detalle.split(' · ');
       <li>
-        <span>
+        <span class="cubo" [class.cubo-carton]="recurso() === 'productos'" aria-hidden="true">{{
+          recurso() === 'clientes' ? texto.nombre.charAt(0) : ''
+        }}</span>
+        <span class="fila-texto">
           <span class="nombre">{{ texto.nombre }}</span>
-          <span class="detalle">{{ texto.detalle }}</span>
+          <span class="detalle cifras">{{ datos[0] }}</span>
         </span>
+        @if (datos[1]) {
+          <span class="disponible cifras">{{ datos[1] }}</span>
+        }
         <!-- El código distingue a dos clientes con el mismo nombre. -->
         <button
           type="button"
@@ -61,15 +79,17 @@
 @if (resultados.hasValue()) {
   @let lista = resultados.value();
   @if (lista.totalPaginas > 1) {
-    <nav [attr.aria-label]="'Páginas: ' + etiqueta()">
+    <nav class="paginacion" [attr.aria-label]="'Páginas: ' + etiqueta()">
       @if (lista.pagina > 0) {
         <button type="button" class="boton boton-secundario" (click)="irAPagina(lista.pagina - 1)">
+          <span class="icono icono-retroceder" aria-hidden="true"></span>
           Anterior
         </button>
       }
       @if (lista.pagina + 1 < lista.totalPaginas) {
         <button type="button" class="boton boton-secundario" (click)="irAPagina(lista.pagina + 1)">
           Siguiente
+          <span class="icono icono-avanzar" aria-hidden="true"></span>
         </button>
       }
     </nav>

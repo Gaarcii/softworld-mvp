@@ -1,67 +1,102 @@
-<h1>Pedidos</h1>
+<div class="cabecera-pagina">
+  <h1>Pedidos</h1>
+  <div class="filtros">
+    <div class="campo">
+      <label for="estado">Estado</label>
+      <select #selector id="estado" (change)="filtrarPorEstado(selector.value)">
+        <option value="" [selected]="!estado()">Todos</option>
+        @for (opcion of estados; track opcion) {
+          <option [value]="opcion" [selected]="opcion === estado()">
+            {{ nombreEstado[opcion] }}
+          </option>
+        }
+      </select>
+    </div>
+    <button type="button" class="boton boton-secundario" (click)="pedidos.reload()">
+      <span class="icono icono-actualizar" aria-hidden="true"></span>
+      Actualizar
+    </button>
+  </div>
+</div>
 
 <app-pedidos-en-dispositivo />
 
-<div class="filtros">
-  <div class="campo">
-    <label for="estado">Estado</label>
-    <select #selector id="estado" (change)="filtrarPorEstado(selector.value)">
-      <option value="" [selected]="!estado()">Todos</option>
-      @for (opcion of estados; track opcion) {
-        <option [value]="opcion" [selected]="opcion === estado()">
-          {{ nombreEstado[opcion] }}
-        </option>
-      }
-    </select>
-  </div>
-  <button type="button" class="boton boton-secundario" (click)="pedidos.reload()">
-    Actualizar
-  </button>
-</div>
-
 @if (clienteId(); as cliente) {
-  <p class="aviso cliente">
-    Solo pedidos del cliente {{ cliente }}
-    <button type="button" class="boton boton-secundario" (click)="quitarCliente()">
+  <div class="aviso cliente">
+    <span>Solo pedidos del cliente {{ cliente }}</span>
+    <button type="button" class="boton boton-claro" (click)="quitarCliente()">
       Ver todos los clientes
     </button>
-  </p>
+  </div>
 }
 
 <div role="alert">
   @if (problema(); as p) {
-    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+    <p class="vacio fallo">{{ p.mensaje }}</p>
   }
 </div>
 
-<p #textoResumen id="resumen" role="status" tabindex="-1">{{ resumen() }}</p>
+<p
+  #textoResumen
+  id="resumen"
+  role="status"
+  tabindex="-1"
+  [class.cargando]="pedidos.isLoading()"
+  [class.vacio]="pedidos.hasValue() && pedidos.value().totalElementos === 0"
+>
+  @if (resumen(); as texto) {
+    {{ texto }}
+  }
+</p>
 
 @if (pedidos.hasValue()) {
   @let resultado = pedidos.value();
   @if (resultado.contenido.length > 0) {
-    <ul>
-      @for (pedido of resultado.contenido; track pedido.id) {
-        <li>
-          <a [routerLink]="['/pedidos', pedido.id]" queryParamsHandling="preserve">
-            <span class="nombre">{{ pedido.id }} · {{ pedido.clienteNombre }}</span>
-            <span class="estado">{{ nombreEstado[pedido.estado] }}</span>
-            <span class="detalle">
-              {{ pedido.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }} ·
-              {{ pedido.numeroLineas === 1 ? '1 producto' : pedido.numeroLineas + ' productos' }}
-            </span>
-          </a>
-        </li>
-      }
-    </ul>
+    <div class="tabla">
+      <div class="tabla-cabecera" aria-hidden="true">
+        <span>Pedido</span>
+        <span>Cliente</span>
+        <span>Registrado</span>
+        <span>Contenido</span>
+        <span>Estado</span>
+      </div>
+      <ul>
+        @for (pedido of resultado.contenido; track pedido.id) {
+          <li>
+            <a
+              class="tabla-fila"
+              [routerLink]="['/pedidos', pedido.id]"
+              queryParamsHandling="preserve"
+            >
+              <span class="codigo cifras">{{ pedido.id }}</span>
+              <span class="nombre">{{ pedido.clienteNombre }}</span>
+              <span class="detalle cifras">
+                {{ pedido.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+              <span class="detalle contenido">
+                {{ pedido.numeroLineas === 1 ? '1 producto' : pedido.numeroLineas + ' productos' }}
+              </span>
+              <span class="estado">
+                <span class="etiqueta" [attr.data-estado]="pedido.estado">
+                  {{ nombreEstado[pedido.estado] }}
+                </span>
+              </span>
+              <span class="icono icono-avanzar" aria-hidden="true"></span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
   }
   @if (resultado.totalPaginas > 1) {
-    <nav aria-label="Páginas de pedidos">
+    <nav class="paginacion" aria-label="Páginas de pedidos">
       @if (resultado.pagina > 0) {
         <button
           type="button"
           class="boton boton-secundario"
           (click)="irAPagina(resultado.pagina - 1)"
         >
+          <span class="icono icono-retroceder" aria-hidden="true"></span>
           Anterior
         </button>
       }
@@ -72,8 +107,11 @@
           (click)="irAPagina(resultado.pagina + 1)"
         >
           Siguiente
+          <span class="icono icono-avanzar" aria-hidden="true"></span>
         </button>
       }
     </nav>
   }
+} @else if (pedidos.isLoading()) {
+  <div class="esqueleto" aria-hidden="true"></div>
 }

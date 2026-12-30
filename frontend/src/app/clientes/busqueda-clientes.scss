@@ -1,42 +1,62 @@
-form {
-  max-width: 30rem;
-  margin-bottom: 1.5rem;
+.busqueda {
+  display: grid;
+  gap: var(--hueco-m);
 }
 
-.resultados {
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+img {
+  display: none;
+  height: auto;
+}
 
-  li + li {
-    border-top: 1px solid var(--borde);
+// Antes de buscar, la portada ocupa toda la página. Con resultados, se recoge arriba.
+.abierta {
+  flex: 1;
+
+  .busqueda {
+    gap: 1.25rem;
   }
 
-  a {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 1rem;
-    padding: 0.75rem 1rem;
-    color: var(--texto);
-    text-decoration: none;
+  .linea-busqueda {
+    margin-top: var(--hueco-m);
+  }
 
-    &:hover .nombre {
-      text-decoration: underline;
+  img {
+    display: block;
+    width: min(18rem, 80%);
+    margin: 0 auto;
+  }
+}
+
+@container (min-width: 45em) {
+  .portada:not(.abierta) {
+    overflow: clip;
+    padding-block: 1.75rem;
+
+    .busqueda {
+      grid-template-columns: auto minmax(0, 40rem);
+      align-items: end;
+      justify-content: start;
+      gap: var(--hueco-xl);
+    }
+
+    img {
+      display: block;
+      width: 13rem;
+      margin: -1.5rem 0 -4.5rem;
     }
   }
-}
 
-.nombre {
-  color: var(--primario);
-  font-weight: 600;
-}
+  .abierta {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    padding: min(5rem, 6cqi);
 
-.paginas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+    h1 {
+      font-size: min(5rem, 7cqi);
+    }
+
+    img {
+      width: 100%;
+      max-width: 40rem;
+    }
+  }
 }

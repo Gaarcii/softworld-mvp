@@ -1,82 +1,191 @@
-section {
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+// A la izquierda se busca y a la derecha, siempre a la vista, crece el pedido. En el móvil, uno debajo de otro.
+.columnas,
+.pasos {
+  display: grid;
+  align-items: start;
+  gap: var(--hueco-l);
+  min-width: 0;
+}
 
-  &[inert] {
-    opacity: 0.6;
+.pasos {
+  counter-reset: paso;
+
+  section {
+    counter-increment: paso;
+
+    &[inert] {
+      opacity: 0.55;
+    }
   }
-}
 
-h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.25rem;
-}
+  // Número de paso, que pasa a un visto al completarlo. La barra lo deja fuera del lector de pantalla.
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
 
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+    &::before {
+      content: counter(paso);
+      content: counter(paso) / '';
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      color: var(--claro);
+      background: var(--marca);
+      border-radius: 50%;
+      forced-color-adjust: none;
+      font-size: var(--letra-m);
+    }
+  }
 
-li,
-.elegido,
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-}
-
-li {
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--borde);
-
-  .campo {
-    width: 9rem;
-    margin: 0;
+  [data-estado='COMPLETADO'] h2::before {
+    content: '';
+    background: var(--tono-vivo) var(--tono-signo) center / 78% no-repeat;
   }
 }
 
 .elegido {
-  justify-content: space-between;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.producto {
-  flex: 1 1 14rem;
+// El pedido, como un albarán: cabecera azul y un corte de trazos antes de guardar.
+.albaran {
+  container: albaran / inline-size;
+  gap: 0;
+  padding: 0;
+  box-shadow: var(--sombra-alta);
 
-  strong {
-    display: block;
+  h2 {
+    padding: 1.125rem var(--lado);
+    border-radius: calc(var(--radio-tarjeta) - 1px) calc(var(--radio-tarjeta) - 1px) 0 0;
   }
+
+  [role='status']:not(:empty),
+  .campo-error[role='alert']:not(:empty) {
+    margin: 0;
+    padding: var(--hueco-m) var(--lado) 0;
+  }
+
+  .filas {
+    padding: var(--hueco-s) var(--lado);
+  }
+
+  .vacio {
+    padding: var(--hueco-l) var(--lado);
+    font-size: var(--letra-m);
+  }
+}
+
+.cierre {
+  --muesca: min(1.25rem, 5vw);
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--lado);
+  border-top: 2px dashed var(--borde);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--muesca) / -2 - 1px);
+    left: calc(var(--muesca) / -2 - 1px);
+    width: var(--muesca);
+    height: var(--muesca);
+    background: var(--fondo);
+    border-radius: 50%;
+  }
+
+  &::after {
+    right: calc(var(--muesca) / -2 - 1px);
+    left: auto;
+  }
+}
+
+.fila {
+  .campo {
+    flex: 1 1 7rem;
+  }
+
+  .fila-texto {
+    flex-basis: calc(100% - 4rem);
+  }
+
+  .boton {
+    align-self: flex-end;
+  }
+}
+
+// El móvil está a la izquierda del dibujo: el reloj, en su esquina.
+.ilustracion[data-estado='PENDIENTE'] .sello {
+  right: 40%;
 }
 
 .nota {
   flex-basis: 100%;
-}
-
-p:empty {
   margin: 0;
 }
 
-a {
-  color: var(--primario);
+.escena .datos {
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: var(--hueco-l) var(--hueco-xl);
+  max-width: 48rem;
 }
 
-dt {
-  font-weight: 600;
+.ancho {
+  flex-basis: 100%;
 }
 
-dd {
-  margin: 0 0 1rem;
+@container albaran (min-width: 31em) {
+  .fila .fila-texto {
+    flex-basis: 11rem;
+  }
+
+  .fila .campo {
+    flex: 0 1 8rem;
+  }
 }
 
-.solo-lector {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+@container pagina (min-width: 50em) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 37%);
+    align-items: stretch;
+  }
+
+  .pasos {
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+  }
+
+  // Mientras no haya productos que enseñar, la estantería ocupa su sitio: de ahí salen hacia la caja del pedido.
+  .pasos > :last-child:not(:has(li))::after {
+    content: '';
+    flex: 1;
+    min-height: 0;
+    background: url('/ilustraciones/almacen.svg') center / auto min(100%, 17rem) no-repeat;
+  }
+
+  // El albarán llega hasta el final de la hoja, con «Guardar pedido» abajo, y no se mueve al bajar por los resultados.
+  .albaran {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    min-height: calc(100dvh - 10.5rem);
+
+    > section {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .vacio {
+      margin: auto 0;
+    }
+  }
 }

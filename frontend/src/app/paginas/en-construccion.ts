@@ -5,8 +5,14 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'app-en-construccion',
   template: `
-    <h1>{{ titulo }}</h1>
-    <p>Esta pantalla todavía no está disponible.</p>
+    <div class="escena">
+      <div class="ilustracion" data-estado="PENDIENTE">
+        <img src="ilustraciones/almacen.svg" alt="" width="278" height="269" />
+        <span class="sello"></span>
+      </div>
+      <h1>{{ titulo }}</h1>
+      <p class="entradilla">Esta pantalla todavía no está disponible.</p>
+    </div>
   `,
 })
 export class EnConstruccion {

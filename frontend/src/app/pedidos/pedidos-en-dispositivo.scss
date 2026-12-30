@@ -1,50 +1,47 @@
+// Sus piezas se colocan como si fueran de la pantalla que las contiene.
+:host {
+  display: contents;
+}
+
 section {
-  margin-bottom: 1.5rem;
-  padding: 1rem;
-  background: var(--aviso-fondo);
-  border-left: 4px solid var(--primario);
+  display: grid;
+  gap: var(--hueco-m);
+  padding: var(--lado);
+  background: var(--primario-suave);
+  border: 2px dashed var(--marca-viva); // De trazos: todavía no están en el servidor.
+  border-radius: var(--radio-panel);
+}
+
+.cabecera,
+.quien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem var(--hueco-m);
+}
+
+.cabecera > .icono {
+  color: var(--primario);
+  font-size: 2rem;
 }
 
 h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.25rem;
+  margin-bottom: var(--hueco-xs);
 }
 
-ul {
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
+.rejilla {
+  --ancho-minimo: 20rem;
 }
 
-li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--borde);
-}
-
-.nombre,
-.sincronizacion {
-  font-weight: 600;
-}
-
-.detalle {
-  flex-basis: 100%;
-  margin: 0;
+.tarjeta {
+  align-items: flex-start;
 }
 
 .acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  margin-top: auto;
 }
 
-a {
-  color: var(--primario);
-}
-
-p:empty {
-  margin: 0;
+[data-estado='CONFLICTO'] .problema {
+  color: var(--error);
+  font-weight: 600;
 }

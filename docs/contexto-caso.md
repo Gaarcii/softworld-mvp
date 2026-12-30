@@ -87,4 +87,7 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
   se vuelve a entrar. Pantallas y roles, en `frontend/src/app/nucleo/secciones.ts`; las peticiones pasan por un interceptor.
 - ADR-008: métricas en memoria (empiezan de cero al arrancar) y recuentos en la base de datos; una línea de log JSON por
   petición, escrita por `FiltroRegistro`. `GET /salud` y `GET /operacion/metricas` hechos, con su pantalla.
-- Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).
+- ADR-009: diseño propio en un solo archivo, `frontend/src/sistema-diseno.scss`, sin librería de componentes. Los colores salen del
+  logo de Solutions Software S.A., la empresa del equipo, que desarrolla la aplicación para SoftWorld. La letra (Figtree) y los
+  dibujos (propios, en `frontend/public/ilustraciones/`) van con la aplicación y se ven sin conexión. En el móvil, el menú va abajo.
+- Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).

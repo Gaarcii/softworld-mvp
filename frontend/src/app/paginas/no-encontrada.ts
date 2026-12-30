@@ -5,8 +5,13 @@ import { RouterLink } from '@angular/router';
   selector: 'app-no-encontrada',
   imports: [RouterLink],
   template: `
-    <h1>No encontramos esta página</h1>
-    <p>Comprueba la dirección o <a routerLink="/">vuelve al inicio</a>.</p>
+    <div class="escena">
+      <div class="ilustracion">
+        <img src="ilustraciones/caja-abierta.svg" alt="" width="257" height="212" />
+      </div>
+      <h1>No encontramos esta página</h1>
+      <p class="entradilla">Comprueba la dirección o <a routerLink="/">vuelve al inicio</a>.</p>
+    </div>
   `,
 })
 export class NoEncontrada {}
