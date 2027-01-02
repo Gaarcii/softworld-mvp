@@ -1,0 +1,55 @@
+<!-- Siempre en la página: un lector de pantalla solo anuncia los cambios de una región que ya existía. -->
+<p role="status">{{ cola.sincronizando() ? 'Enviando pedidos…' : aviso() }}</p>
+
+@if (cola.pedidos().length > 0) {
+  <section aria-labelledby="titulo-dispositivo">
+    <h2 id="titulo-dispositivo">Guardados en este dispositivo</h2>
+    <ul>
+      @for (pedido of cola.pedidos(); track pedido.idOrigen) {
+        <li>
+          <span class="nombre">{{ pedido.cliente.nombre }}</span>
+          <span class="sincronizacion">{{ nombre[pedido.sincronizacion] }}</span>
+          <span class="detalle">
+            {{ pedido.envio.peticion.fechaCreacionCliente | date: 'dd/MM/yyyy HH:mm' }} ·
+            {{ pedido.lineas.length === 1 ? '1 producto' : pedido.lineas.length + ' productos' }}
+          </span>
+          @if (pedido.sincronizacion === 'COMPLETADO') {
+            <a [routerLink]="['/pedidos', pedido.pedido?.id]">Ver {{ pedido.pedido?.id }}</a>
+          } @else {
+            @if (pedido.problema) {
+              <p class="detalle" [class.campo-error]="pedido.sincronizacion === 'CONFLICTO'">
+                {{ pedido.problema.mensaje }}
+              </p>
+            }
+            <div class="acciones">
+              @if (pedido.sincronizacion === 'CONFLICTO') {
+                <button
+                  type="button"
+                  class="boton boton-secundario"
+                  [attr.aria-label]="'Corregir el pedido de ' + pedido.cliente.nombre"
+                  (click)="corregir(pedido)"
+                >
+                  Corregir
+                </button>
+              }
+              <button
+                type="button"
+                class="boton boton-secundario"
+                [attr.aria-label]="'Descartar el pedido de ' + pedido.cliente.nombre"
+                (click)="descartar(pedido)"
+              >
+                Descartar
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    @if (cola.pendientes().length > 0) {
+      <p>
+        Se envían solos al recuperar la conexión, sin duplicarse. Aún no tienen el stock confirmado.
+      </p>
+      <button type="button" class="boton" (click)="cola.sincronizar()">Enviar ahora</button>
+    }
+  </section>
+}

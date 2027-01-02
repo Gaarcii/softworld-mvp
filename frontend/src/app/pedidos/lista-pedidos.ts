@@ -1,11 +1,22 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, ElementRef, inject, input, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { API } from '../nucleo/api';
 import { Pagina } from '../nucleo/pagina';
 import { aProblema } from '../nucleo/problema';
+import { ColaPedidos } from './cola-pedidos';
 import { EstadoPedido, NOMBRE_CORTO_ESTADO, ResumenPedido } from './pedido';
+import { PedidosEnDispositivo } from './pedidos-en-dispositivo';
 
 /**
  * Lista de pedidos (HU-01, contrato §7.6). Un comercial solo recibe los suyos: lo decide el servidor.
@@ -14,7 +25,7 @@ import { EstadoPedido, NOMBRE_CORTO_ESTADO, ResumenPedido } from './pedido';
  */
 @Component({
   selector: 'app-lista-pedidos',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, PedidosEnDispositivo, RouterLink],
   templateUrl: './lista-pedidos.html',
   styleUrl: './lista-pedidos.scss',
 })
@@ -64,6 +75,20 @@ export class ListaPedidos {
   });
 
   private readonly textoResumen = viewChild.required<ElementRef<HTMLElement>>('textoResumen');
+
+  constructor() {
+    // Un pedido que acaba de llegar al servidor tiene que aparecer en la lista.
+    const cola = inject(ColaPedidos);
+    const enviados = computed(() => cola.pedidos().length - cola.sinSincronizar().length);
+    let antes = enviados();
+    effect(() => {
+      const ahora = enviados();
+      if (ahora > antes) {
+        untracked(() => this.pedidos.reload());
+      }
+      antes = ahora;
+    });
+  }
 
   protected filtrarPorEstado(estado: string): void {
     this.ir({ estado: estado || undefined, clienteId: this.clienteId() });

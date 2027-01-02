@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import {
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -13,6 +14,7 @@ import { Router, RouterLink } from '@angular/router';
 import { API } from '../nucleo/api';
 import { Pagina } from '../nucleo/pagina';
 import { aProblema } from '../nucleo/problema';
+import { Consultado } from '../pedidos/consultado';
 import { ResumenCliente } from './cliente';
 
 const MINIMO_CARACTERES = 2;
@@ -66,6 +68,16 @@ export class BusquedaClientes {
 
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
   private readonly estado = viewChild.required<ElementRef<HTMLElement>>('estado');
+
+  constructor() {
+    // Un cliente visto aquí también se puede elegir después sin red (HU-06).
+    const consultado = inject(Consultado);
+    effect(() => {
+      if (this.clientes.hasValue()) {
+        consultado.anotar('clientes', this.clientes.value().contenido);
+      }
+    });
+  }
 
   protected buscar(evento: Event): void {
     evento.preventDefault();

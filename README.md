@@ -95,6 +95,14 @@ npm start
 La aplicación queda en http://localhost:4200 y reenvía `/api` al backend (`proxy.conf.json`).
 Para entrar, usa una de las cuentas de prueba (`comercial03`, `almacen01`…) con la contraseña que elegiste al cargar los datos.
 
+### Cola de pedidos sin conexión
+
+Se enciende o se apaga con `colaSinConexion` en `frontend/public/config.json`. En una PWA ya desplegada se cambia en el
+`config.json` del servidor, sin generar otra versión: se aplica al volver a abrir la app.
+
+Para probar los cortes de red basta con `npm start` y la opción «Offline» de DevTools. Recargar la página sin red
+necesita el build de producción, porque `ng serve` no usa el service worker.
+
 ### Pruebas del frontend
 
 ```bash

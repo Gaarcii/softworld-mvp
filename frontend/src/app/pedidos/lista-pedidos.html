@@ -1,5 +1,7 @@
 <h1>Pedidos</h1>
 
+<app-pedidos-en-dispositivo />
+
 <div class="filtros">
   <div class="campo">
     <label for="estado">Estado</label>
@@ -32,7 +34,7 @@
   }
 </div>
 
-<p #textoResumen role="status" tabindex="-1">{{ resumen() }}</p>
+<p #textoResumen id="resumen" role="status" tabindex="-1">{{ resumen() }}</p>
 
 @if (pedidos.hasValue()) {
   @let resultado = pedidos.value();

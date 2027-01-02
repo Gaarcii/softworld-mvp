@@ -12,8 +12,25 @@
   </dl>
   <p><a [routerLink]="['/pedidos', pedido.id]">Ver el pedido y su seguimiento</a></p>
   <button type="button" class="boton" (click)="empezarOtro()">Crear otro pedido</button>
+} @else if (borrador.enCola(); as pedido) {
+  @if (pedido.sincronizacion === 'CONFLICTO') {
+    <h1 id="resultado" tabindex="-1">El pedido no se ha podido registrar</h1>
+    <p class="aviso aviso-error">{{ pedido.problema?.mensaje }}</p>
+    <button type="button" class="boton" (click)="corregir(pedido)">Corregir el pedido</button>
+  } @else {
+    <h1 id="resultado" tabindex="-1">Pedido guardado en este dispositivo</h1>
+    <p class="aviso">
+      El servidor no ha confirmado que lo ha recibido, así que aún no tiene el stock confirmado. Se
+      enviará solo al recuperar la conexión, sin duplicarse: no hace falta que lo repitas.
+    </p>
+    <p><a routerLink="/pedidos">Ver los pedidos pendientes de enviar</a></p>
+    <button type="button" class="boton" (click)="empezarOtro()">Crear otro pedido</button>
+  }
 } @else {
   <h1>Nuevo pedido</h1>
+  <p role="status">
+    {{ borrador.recuperado() ? 'Hemos recuperado el pedido que tenías a medias.' : '' }}
+  </p>
 
   <section aria-labelledby="titulo-cliente">
     <h2 id="titulo-cliente">Cliente</h2>
@@ -132,6 +149,11 @@
         Guardar pedido
       }
     </button>
+    @if (!borrador.bloqueado() && (borrador.cliente() || borrador.lineas().length > 0)) {
+      <button type="button" class="boton boton-secundario" (click)="empezarOtro()">
+        Vaciar pedido
+      </button>
+    }
     @if (borrador.sinConfirmar()) {
       <button type="button" class="boton boton-secundario" (click)="empezarOtro()">
         Descartar y empezar otro

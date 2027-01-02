@@ -25,6 +25,7 @@ const PEDIDO = {
   fechaRegistro: '2026-12-18T09:15:01Z',
 };
 
+// Sin IndexedDB ni config.json: la cola está apagada (R4-11). Con ella, en cola-pedidos.spec.ts.
 describe('Nuevo pedido', () => {
   let servidor: HttpTestingController;
   let harness: RouterTestingHarness;
@@ -81,19 +82,24 @@ describe('Nuevo pedido', () => {
     escribir('#cantidad-PRD-0042', cantidad);
     await estable();
   };
-  const envio = (): TestRequest => servidor.expectOne('/api/v1/pedidos');
+  // Sale un poco después de pulsar: antes se guarda en el dispositivo.
+  const envio = (): Promise<TestRequest> => vi.waitFor(() => servidor.expectOne('/api/v1/pedidos'));
   const cuerpo = (peticion: TestRequest) => peticion.request.body as PeticionPedido;
   const guardar = (texto = 'Guardar pedido') => {
     boton(texto)!.click();
     return envio();
   };
+  const finDelEnvio = async () => {
+    await vi.waitFor(() => expect(boton('Guardando…')).toBeUndefined());
+    await estable();
+  };
   const responder = async (peticion: TestRequest, respuesta: object, status: number) => {
     peticion.flush(respuesta, { status, statusText: 'Respuesta' });
-    await estable();
+    await finDelEnvio();
   };
   const cortar = async (peticion: TestRequest) => {
     peticion.error(new ProgressEvent('error'));
-    await estable();
+    await finDelEnvio();
   };
   const alertas = () =>
     Array.from(pagina.querySelectorAll('main [role=alert]'))
@@ -103,7 +109,7 @@ describe('Nuevo pedido', () => {
   it('envía el pedido con el formato del contrato y enseña el registrado', async () => {
     await prepararPedido();
 
-    const peticion = guardar();
+    const peticion = await guardar();
 
     const { idOrigen, fechaCreacionCliente, ...resto } = cuerpo(peticion);
     expect(idOrigen).toMatch(UUID);
@@ -130,7 +136,7 @@ describe('Nuevo pedido', () => {
     boton('Guardar pedido')!.click();
     boton('Guardar pedido')!.click();
 
-    await responder(envio(), PEDIDO, 201); // expectOne falla si hay dos.
+    await responder(await envio(), PEDIDO, 201); // expectOne falla si hay dos.
   });
 
   it('el teclado pasa de elegir el cliente a buscar productos, y de añadir a la cantidad', async () => {
@@ -183,7 +189,7 @@ describe('Nuevo pedido', () => {
       await prepararPedido('36');
       expect(pagina.querySelector('#nota-PRD-0042')?.textContent).toContain('35 caja');
 
-      await responder(guardar(), PEDIDO, 201);
+      await responder(await guardar(), PEDIDO, 201);
     });
   });
 
@@ -191,11 +197,11 @@ describe('Nuevo pedido', () => {
   describe('si no se sabe si llegó', () => {
     it('reenvía exactamente lo mismo, con el mismo idOrigen', async () => {
       await prepararPedido();
-      const primera = guardar();
+      const primera = await guardar();
       await cortar(primera);
       expect(alertas()).toContain('no se duplicará');
 
-      const segunda = guardar('Reenviar pedido');
+      const segunda = await guardar('Reenviar pedido');
 
       expect(cuerpo(segunda)).toEqual(cuerpo(primera));
       expect(segunda.request.headers.get('X-Intento')).toBe('2');
@@ -208,10 +214,10 @@ describe('Nuevo pedido', () => {
 
     it.each([429, 500, 502, 503])('trata igual un %i', async (status) => {
       await prepararPedido();
-      const primera = guardar();
+      const primera = await guardar();
       await responder(primera, problema('ERROR', 'Ha ocurrido un error.'), status);
 
-      const segunda = guardar('Reenviar pedido');
+      const segunda = await guardar('Reenviar pedido');
 
       expect(cuerpo(segunda).idOrigen).toBe(cuerpo(primera).idOrigen);
       await responder(segunda, PEDIDO, 200);
@@ -219,7 +225,7 @@ describe('Nuevo pedido', () => {
 
     it('no deja cambiar el pedido', async () => {
       await prepararPedido();
-      await cortar(guardar());
+      await cortar(await guardar());
 
       expect(pagina.querySelector<HTMLInputElement>('#cantidad-PRD-0042')?.readOnly).toBe(true);
       expect(boton('Quitar Tornillo M6')).toBeUndefined();
@@ -228,12 +234,12 @@ describe('Nuevo pedido', () => {
 
     it('se puede descartar, y el siguiente es otro pedido', async () => {
       await prepararPedido();
-      const primera = guardar();
+      const primera = await guardar();
       await cortar(primera);
       await pulsar('Descartar y empezar otro');
 
       await prepararPedido();
-      const otro = guardar();
+      const otro = await guardar();
 
       expect(cuerpo(otro).idOrigen).not.toBe(cuerpo(primera).idOrigen);
       await responder(otro, PEDIDO, 201);
@@ -241,7 +247,7 @@ describe('Nuevo pedido', () => {
 
     it('si caduca la sesión, al volver a entrar se reenvía el mismo', async () => {
       await prepararPedido();
-      const primera = guardar();
+      const primera = await guardar();
       primera.flush(problema('NO_AUTENTICADO', 'Tu sesión ha caducado.'), {
         status: 401,
         statusText: 'Unauthorized',
@@ -250,7 +256,7 @@ describe('Nuevo pedido', () => {
 
       iniciarSesion(servidor, ['COMERCIAL'], 'nuevo');
       await harness.navigateByUrl('/nuevo-pedido');
-      const segunda = guardar('Reenviar pedido');
+      const segunda = await guardar('Reenviar pedido');
 
       expect(cuerpo(segunda)).toEqual(cuerpo(primera));
       await responder(segunda, PEDIDO, 201);
@@ -260,7 +266,7 @@ describe('Nuevo pedido', () => {
   describe('si el servidor lo rechaza', () => {
     it('sin stock, señala el producto y al corregirlo es un pedido nuevo', async () => {
       await prepararPedido();
-      const primera = guardar();
+      const primera = await guardar();
       const lineas = [{ productoId: 'PRD-0042', solicitado: 10, disponible: 4 }];
       await responder(
         primera,
@@ -271,7 +277,7 @@ describe('Nuevo pedido', () => {
       expect(pagina.querySelector('#nota-PRD-0042')?.textContent).toContain('4 caja');
 
       escribir('#cantidad-PRD-0042', '4');
-      const segunda = guardar();
+      const segunda = await guardar();
 
       expect(cuerpo(segunda).idOrigen).not.toBe(cuerpo(primera).idOrigen);
       expect(cuerpo(segunda).lineas).toEqual([{ productoId: 'PRD-0042', cantidad: 4 }]);
@@ -281,12 +287,14 @@ describe('Nuevo pedido', () => {
     it('con un producto inactivo, averigua cuál es y no lo reenvía', async () => {
       await prepararPedido();
       await pulsar('Añadir Tuerca M6, PRD-0051');
-      guardar().flush(problema('PRODUCTO_NO_VALIDO', 'Hay productos inactivos.'), {
+      (await guardar()).flush(problema('PRODUCTO_NO_VALIDO', 'Hay productos inactivos.'), {
         status: 422,
         statusText: 'Unprocessable',
       });
       const consulta = '/api/v1/productos?ids=PRD-0042,PRD-0051&tamano=50';
-      servidor.expectOne(consulta).flush(lista([TORNILLO, { ...TUERCA, estado: 'INACTIVO' }]));
+      (await vi.waitFor(() => servidor.expectOne(consulta))).flush(
+        lista([TORNILLO, { ...TUERCA, estado: 'INACTIVO' }]),
+      );
       await estable();
 
       expect(pagina.querySelector('#nota-PRD-0051')?.textContent).toContain('ya no se puede pedir');
@@ -309,7 +317,7 @@ describe('Nuevo pedido', () => {
 
     it('no lo ve otra persona que entre en el mismo dispositivo', async () => {
       await prepararPedido();
-      const pendiente = guardar();
+      const pendiente = await guardar();
 
       const otra = respuestaLogin(['COMERCIAL'], 'otro');
       TestBed.inject(Sesion).cerrar();
