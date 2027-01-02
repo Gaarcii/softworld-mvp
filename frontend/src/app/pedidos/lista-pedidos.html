@@ -1,0 +1,77 @@
+<h1>Pedidos</h1>
+
+<div class="filtros">
+  <div class="campo">
+    <label for="estado">Estado</label>
+    <select #selector id="estado" (change)="filtrarPorEstado(selector.value)">
+      <option value="" [selected]="!estado()">Todos</option>
+      @for (opcion of estados; track opcion) {
+        <option [value]="opcion" [selected]="opcion === estado()">
+          {{ nombreEstado[opcion] }}
+        </option>
+      }
+    </select>
+  </div>
+  <button type="button" class="boton boton-secundario" (click)="pedidos.reload()">
+    Actualizar
+  </button>
+</div>
+
+@if (clienteId(); as cliente) {
+  <p class="aviso cliente">
+    Solo pedidos del cliente {{ cliente }}
+    <button type="button" class="boton boton-secundario" (click)="quitarCliente()">
+      Ver todos los clientes
+    </button>
+  </p>
+}
+
+<div role="alert">
+  @if (problema(); as p) {
+    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+  }
+</div>
+
+<p #textoResumen role="status" tabindex="-1">{{ resumen() }}</p>
+
+@if (pedidos.hasValue()) {
+  @let resultado = pedidos.value();
+  @if (resultado.contenido.length > 0) {
+    <ul>
+      @for (pedido of resultado.contenido; track pedido.id) {
+        <li>
+          <a [routerLink]="['/pedidos', pedido.id]" queryParamsHandling="preserve">
+            <span class="nombre">{{ pedido.id }} · {{ pedido.clienteNombre }}</span>
+            <span class="estado">{{ nombreEstado[pedido.estado] }}</span>
+            <span class="detalle">
+              {{ pedido.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }} ·
+              {{ pedido.numeroLineas === 1 ? '1 producto' : pedido.numeroLineas + ' productos' }}
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+  @if (resultado.totalPaginas > 1) {
+    <nav aria-label="Páginas de pedidos">
+      @if (resultado.pagina > 0) {
+        <button
+          type="button"
+          class="boton boton-secundario"
+          (click)="irAPagina(resultado.pagina - 1)"
+        >
+          Anterior
+        </button>
+      }
+      @if (resultado.pagina + 1 < resultado.totalPaginas) {
+        <button
+          type="button"
+          class="boton boton-secundario"
+          (click)="irAPagina(resultado.pagina + 1)"
+        >
+          Siguiente
+        </button>
+      }
+    </nav>
+  }
+}

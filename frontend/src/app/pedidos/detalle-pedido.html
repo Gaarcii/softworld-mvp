@@ -1,0 +1,77 @@
+<!-- Conserva los parámetros de la URL, que son los filtros de la lista de la que se viene. -->
+<p><a routerLink="/pedidos" queryParamsHandling="preserve">Volver a los pedidos</a></p>
+
+<h1>Pedido {{ id() }}</h1>
+
+<p role="status">{{ cargando() ? 'Comprobando el estado del pedido…' : '' }}</p>
+
+<div role="alert">
+  @if (problema(); as p) {
+    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+  }
+</div>
+
+@if (problema()?.codigo !== 'PEDIDO_NO_ENCONTRADO') {
+  <button type="button" class="boton boton-secundario" (click)="actualizar()">
+    Actualizar estado
+  </button>
+}
+
+@if (pedido.hasValue()) {
+  @let datos = pedido.value();
+  <dl>
+    <dt>Estado</dt>
+    <dd class="estado">{{ nombreEstado[datos.estado] }}</dd>
+    @if (datos.motivo) {
+      <dt>Motivo</dt>
+      <dd>{{ datos.motivo }}</dd>
+    }
+    <dt>Cliente</dt>
+    <dd>
+      @if (puedeVerCliente()) {
+        <a [routerLink]="['/clientes', datos.clienteId]">{{ datos.clienteNombre }}</a>
+      } @else {
+        {{ datos.clienteNombre }}
+      }
+      ({{ datos.clienteId }})
+    </dd>
+    <dt>Registrado</dt>
+    <dd>{{ datos.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
+  </dl>
+
+  <h2>Productos</h2>
+  <ul>
+    @for (linea of lineas(); track linea.numero) {
+      <li>
+        <span>
+          @if (linea.descripcion) {
+            <strong>{{ linea.descripcion }}</strong> ·
+          }
+          {{ linea.productoId }}
+        </span>
+        <span>Cantidad: {{ linea.cantidad }} {{ linea.unidad }}</span>
+      </li>
+    }
+  </ul>
+}
+
+@if (pedido.hasValue() && historial.hasValue()) {
+  <h2>Historial</h2>
+  <ol>
+    @for (cambio of historial.value(); track $index) {
+      <li>
+        <strong>
+          {{ cambio.estadoAnterior ? nombreCorto[cambio.estadoNuevo] : 'Pedido registrado' }}
+        </strong>
+        <span>
+          {{ cambio.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ nombreRol[cambio.rol] }} ({{
+            cambio.usuarioId
+          }})
+        </span>
+        @if (cambio.motivo) {
+          <span class="motivo">Motivo: {{ cambio.motivo }}</span>
+        }
+      </li>
+    }
+  </ol>
+}

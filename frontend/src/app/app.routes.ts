@@ -38,7 +38,16 @@ export const routes: Routes = [
         ...ruta(SECCIONES.nuevoPedido),
         loadComponent: () => import('./pedidos/nuevo-pedido').then((m) => m.NuevoPedido),
       },
-      { ...ruta(SECCIONES.pedidos), component: EnConstruccion },
+      {
+        ...ruta(SECCIONES.pedidos),
+        loadComponent: () => import('./pedidos/lista-pedidos').then((m) => m.ListaPedidos),
+      },
+      {
+        ...ruta(SECCIONES.pedidos),
+        path: 'pedidos/:id',
+        title: 'Detalle de pedido',
+        loadComponent: () => import('./pedidos/detalle-pedido').then((m) => m.DetallePedido),
+      },
       { ...ruta(SECCIONES.metricas), component: EnConstruccion },
       {
         path: 'sin-permiso',

@@ -10,6 +10,7 @@
     <dt>Registrado</dt>
     <dd>{{ pedido.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
   </dl>
+  <p><a [routerLink]="['/pedidos', pedido.id]">Ver el pedido y su seguimiento</a></p>
   <button type="button" class="boton" (click)="empezarOtro()">Crear otro pedido</button>
 } @else {
   <h1>Nuevo pedido</h1>

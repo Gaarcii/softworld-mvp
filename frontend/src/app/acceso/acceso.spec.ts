@@ -49,13 +49,15 @@ describe('Acceso', () => {
   });
 
   it('avisa de que la sesión caducó y, al entrar, vuelve a la página anterior', async () => {
-    await abrir('/acceso?volver=%2Fpedidos%3Festado%3DCONFIRMADO&caducada=true');
+    await abrir('/acceso?volver=%2Fnuevo-pedido%3Festado%3DCONFIRMADO&caducada=true');
     expect(alerta()).toContain('Tu sesión ha caducado');
 
     await enviar();
     servidor.expectOne('/api/v1/auth/login').flush(respuestaLogin(['COMERCIAL']));
 
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/pedidos?estado=CONFIRMADO'));
+    await vi.waitFor(() =>
+      expect(TestBed.inject(Router).url).toBe('/nuevo-pedido?estado=CONFIRMADO'),
+    );
   });
 
   it('con campos vacíos no llama al servidor, los marca y lleva el foco al primero', async () => {
