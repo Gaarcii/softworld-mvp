@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.2.0'
@@ -43,4 +45,12 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+// La versión se escribe solo aquí arriba: sustituye a @version@ en application.properties.
+tasks.named('processResources') {
+	inputs.property('version', version)
+	filesMatching('application.properties') {
+		filter(ReplaceTokens, tokens: [version: project.version.toString()])
+	}
 }

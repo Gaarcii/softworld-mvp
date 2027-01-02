@@ -9,9 +9,9 @@ import com.softworld.backend.clientes.ServicioClientes;
 import com.softworld.backend.compartido.error.CampoNoValido;
 import com.softworld.backend.compartido.error.CodigoError;
 import com.softworld.backend.compartido.error.ErrorDeNegocio;
+import com.softworld.backend.compartido.registro.Evento;
+import com.softworld.backend.compartido.registro.RegistroPeticion;
 import com.softworld.backend.compartido.web.FiltroCorrelacion;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -34,8 +34,6 @@ import java.util.stream.Collectors;
  */
 @Service
 class ServicioPedidos {
-
-    private static final Logger log = LoggerFactory.getLogger(ServicioPedidos.class);
 
     private final PedidoRepositorio pedidos;
     private final TransicionRepositorio transiciones;
@@ -75,11 +73,11 @@ class ServicioPedidos {
 
         PedidoCompleto pedido = resultado.pedido();
         if (resultado.nuevo()) {
-            log.info("PEDIDO_CREADO pedidoId={} idOrigen={} estadoNuevo={} usuarioId={} rol={}",
-                    pedido.id(), pedido.idOrigen(), pedido.estado(), codigoUsuario, Rol.COMERCIAL);
+            RegistroPeticion.anotar(Evento.PEDIDO_CREADO, Map.of("pedidoId", pedido.id(), "idOrigen", pedido.idOrigen(),
+                    "estadoNuevo", pedido.estado(), "rol", Rol.COMERCIAL));
         } else {
-            log.info("REENVIO_ABSORBIDO pedidoId={} idOrigen={} usuarioId={} rol={}",
-                    pedido.id(), pedido.idOrigen(), codigoUsuario, Rol.COMERCIAL);
+            RegistroPeticion.anotar(Evento.REENVIO_ABSORBIDO, Map.of("pedidoId", pedido.id(),
+                    "idOrigen", pedido.idOrigen(), "rol", Rol.COMERCIAL));
         }
         return resultado;
     }
@@ -126,7 +124,7 @@ class ServicioPedidos {
         // Antes de retener el stock: así, dos envíos iguales chocan aquí y no compiten por las mismas unidades.
         pedidos.save(pedido);
 
-        retenerStock(peticion, idPorCodigo, codigoUsuario);
+        retenerStock(peticion, idPorCodigo);
 
         transiciones.save(new Transicion(pedido.getId(), null, pedido.getEstado(), usuarioId, Rol.COMERCIAL,
                 pedido.getFechaRegistro(), null, UUID.fromString(MDC.get(FiltroCorrelacion.MDC_CORRELATION_ID))));
@@ -134,7 +132,7 @@ class ServicioPedidos {
         return PedidoCompleto.de(pedido, cliente, encontrados, codigoUsuario);
     }
 
-    private void retenerStock(PeticionPedido peticion, Map<String, Long> idPorCodigo, String codigoUsuario) {
+    private void retenerStock(PeticionPedido peticion, Map<String, Long> idPorCodigo) {
         // Siempre en el mismo orden: si no, dos pedidos con los mismos productos podrían bloquearse entre sí.
         List<PeticionPedido.Linea> ordenadas = peticion.lineas().stream()
                 .sorted(Comparator.comparing(PeticionPedido.Linea::productoId))
@@ -151,8 +149,8 @@ class ServicioPedidos {
             }
         }
         if (!sinStock.isEmpty()) {
-            log.warn("STOCK_INSUFICIENTE idOrigen={} usuarioId={} lineas={}", peticion.idOrigen(), codigoUsuario,
-                    sinStock.size());
+            RegistroPeticion.anotar(Evento.STOCK_INSUFICIENTE, Map.of("idOrigen", peticion.idOrigen(),
+                    "rol", Rol.COMERCIAL));
             String cuantos = sinStock.size() == 1 ? "1 producto" : sinStock.size() + " productos";
             throw new ErrorDeNegocio(CodigoError.STOCK_INSUFICIENTE,
                     "No hay unidades suficientes de " + cuantos
@@ -173,7 +171,8 @@ class ServicioPedidos {
         boolean mismoUsuario = pedido.getCreadoPor().equals(usuarioId);
 
         if (!mismoUsuario || mismoCliente.isEmpty() || !tieneLasMismasLineas(pedido, peticion, encontrados)) {
-            log.error("ID_ORIGEN_REUTILIZADO idOrigen={} usuarioId={}", pedido.getIdOrigen(), codigoUsuario);
+            RegistroPeticion.anotar(Evento.ID_ORIGEN_REUTILIZADO, Map.of("idOrigen", pedido.getIdOrigen(),
+                    "rol", Rol.COMERCIAL));
             // Sin datos del pedido existente: puede ser de otra persona.
             throw new ErrorDeNegocio(CodigoError.ID_ORIGEN_REUTILIZADO,
                     "Este envío no coincide con el pedido que ya se registró. Avisa a soporte para que lo revise.");

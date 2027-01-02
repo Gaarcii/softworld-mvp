@@ -424,6 +424,7 @@ La interfaz del almacén pide confirmación antes de enviar las dos acciones (di
 ```json
 {
   "generadoEn": "2026-12-18T10:30:00Z",
+  "contandoDesde": "2026-12-18T08:00:00Z",
   "pedidosPorEstado": { "PENDIENTE_RESERVA": 4, "CONFIRMADO": 12, "RECHAZADO": 1 },
   "pedidosDuplicados": 0,
   "reenviosAbsorbidos": 3,
@@ -435,7 +436,11 @@ La interfaz del almacén pide confirmación antes de enviar las dos acciones (di
 }
 ```
 
-`pedidosDuplicados` corresponde a K2 y debe ser 0\. Si pasa de 0, el mecanismo de idempotencia ha fallado. `reenviosAbsorbidos` cuenta las veces que llegó un `idOrigen` repetido y no se creó un pedido nuevo: es la prueba de que el control funciona. `pedidosPendientesMasDe30Min` es el criterio de salud S-33 de la UT3. `erroresSincronizacionUltimaHora` cuenta las respuestas `409`, `422` y `5xx` a `POST /pedidos` y alimenta el KPI «Errores de sincronización» de la Guía práctica UT4 (apartado 16). Las dos latencias se comparan con los objetivos de REQ-01 y REQ-08.
+`pedidosDuplicados` corresponde a K2 y debe ser 0\. Si pasa de 0, el mecanismo de idempotencia ha fallado. `reenviosAbsorbidos` cuenta las veces que llegó un `idOrigen` repetido y no se creó un pedido nuevo: es la prueba de que el control funciona. `pedidosPendientesMasDe30Min` es el criterio de salud S-33 de la UT3. `erroresSincronizacionUltimaHora` cuenta las respuestas `409`, `422` y `5xx` a `POST /pedidos` y alimenta el KPI «Errores de sincronización» de la Guía práctica UT4 (apartado 16). `errores5xxUltimaHora` cuenta los de cualquier operación, salvo `GET /salud`.
+
+* **Desde cuándo cuentan:** `reenviosAbsorbidos` cuenta desde `contandoDesde`, el último arranque del servicio. Los errores y las latencias son de la última hora y también empiezan de cero al arrancar (ADR-008).  
+* **Latencias:** son el percentil 95 de las respuestas correctas, medido en el servidor. Valen `null` si no ha habido ninguna en la última hora.  
+* **Objetivos:** `latenciaP95ConsultarPedidoMs` se compara con REQ-08 (menos de 3 s). Crear un pedido no tiene objetivo en los requisitos. REQ-01 (ficha de cliente, menos de 2 s) no sale en estas métricas: se comprueba en las pruebas de rendimiento.
 
 ## **8\. Catálogo de errores**
 
@@ -520,8 +525,11 @@ Cada petición que cambia datos escribe una línea de log estructurada (JSON) co
 
 Nunca se registran nombres, teléfonos, correos, contraseñas, tokens ni el cuerpo completo de la petición (R4-06, QA-05).
 
+Hay una sola línea por petición, escrita al terminar. También la escriben las consultas que tienen un evento, como un acceso denegado. Un campo que no se conoce no aparece. Además salen `mensaje` (la operación y el estado HTTP), `logger_name` y `thread_name`.
+
 | Evento | Nivel |
 | :---- | :---- |
+| `PETICION` (cambia datos o abre una sesión y no tiene un evento propio) | INFO |
 | `PEDIDO_CREADO`, `RESERVA_CONFIRMADA`, `RESERVA_RECHAZADA` | INFO |
 | `REENVIO_ABSORBIDO` (llegó un `idOrigen` repetido) | INFO |
 | `STOCK_INSUFICIENTE`, `TRANSICION_NO_PERMITIDA` | WARN |
@@ -638,5 +646,8 @@ Cambios compatibles de la v1 (apartado 11). Ninguno obliga a cambiar la PWA.
 | 1.5 | 23/12/2026 | `503`: cuánto espera el servidor antes de responderlo y valor de `Retry-After` | 9.3 |
 | 1.6 | 28/12/2026 | Lista de pedidos: orden general, extremos del rango de fechas, combinación de filtros, cliente inexistente y nombre del campo `numeroLineas` | 7.6 |
 | 1.6 | 28/12/2026 | Consulta con varios roles: manda el más amplio | 7.6 |
+| 1.7 | 30/12/2026 | Métricas: campo nuevo `contandoDesde`, latencias `null` si no hay datos y qué cuenta cada una | 7.8 |
+| 1.7 | 30/12/2026 | Corrección: las latencias se comparaban con REQ-01, que es de la ficha de cliente y no se mide aquí | 7.8 |
+| 1.7 | 30/12/2026 | Logs: una línea por petición, evento `PETICION` y campos añadidos | 10 |
 | 1.7 | 30/12/2026 | PWA: un pedido enviado y sin respuesta definitiva no se puede modificar, solo reenviar o descartar | 9.3 |
 | 1.8 | 30/12/2026 | PWA: el `idOrigen` se guarda antes de enviar; qué pasa con el interruptor apagado; cola por usuario; `400`, `403` y `404` cuentan como `CONFLICTO` | 6.3 |

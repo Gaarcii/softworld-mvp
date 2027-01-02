@@ -47,7 +47,8 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 - El servidor es la única fuente autorizada del estado (D-10).
 - Errores en formato Problem Details (RFC 9457) con `codigo` y `correlationId` (D-08).
 - `X-Correlation-Id` en todas las peticiones y en los logs (D-09, R4-02).
-- Logs estructurados sin datos personales ni tokens (R4-06).
+- Logs estructurados sin datos personales ni tokens (R4-06). Hay una línea JSON por petición: los eventos se anotan con
+  `RegistroPeticion.anotar(Evento, campos)`, no con `log.info` (ADR-008).
 
 ## Otros requisitos que el código debe cumplir (UT3 §13.1)
 - R4-03: sin microservicios ni cloud; contenedores solo donde lo justifica un ADR.
@@ -84,4 +85,6 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
   Riesgo aceptado: un usuario desactivado conserva su token hasta que caduca (30 minutos como máximo).
 - ADR-007: la PWA y la API comparten origen (`/api/v1`; en desarrollo, proxy de `ng serve`). El token vive en memoria: al recargar
   se vuelve a entrar. Pantallas y roles, en `frontend/src/app/nucleo/secciones.ts`; las peticiones pasan por un interceptor.
+- ADR-008: métricas en memoria (empiezan de cero al arrancar) y recuentos en la base de datos; una línea de log JSON por
+  petición, escrita por `FiltroRegistro`. `GET /salud` y `GET /operacion/metricas` hechos, con su pantalla.
 - Ramas: `main` + ramas cortas; versiones con etiquetas en `main` (ver `CONTRIBUTING.md`).

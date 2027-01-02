@@ -33,10 +33,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -54,12 +57,13 @@ import com.softworld.backend.TestcontainersConfiguration;
  * pendientes de ADR-005 para HU-01.
  *
  * <p>Los pasos siguen un orden de trabajo: pedido válido, datos no válidos, cliente y productos, stock, reenvíos,
- * peticiones simultáneas y permisos.
+ * peticiones simultáneas, permisos y logs.
  *
  * <p>A propósito, no lleva {@code @Transactional}: con él, el servicio se uniría a la transacción del test, y ni se vería
  * si deshace los cambios ni podrían competir dos peticiones. Por eso cada test borra lo que ha creado.
  */
 @SpringBootTest
+@ExtendWith(OutputCaptureExtension.class)
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class CrearPedidoTest {
@@ -408,6 +412,62 @@ class CrearPedidoTest {
 	void paso7_sinTokenRespondeNoAutenticado() throws Exception {
 		comprobarError(mvc.perform(post(RUTA).contentType(MediaType.APPLICATION_JSON)
 				.content(cuerpo(nuevoIdOrigen(), cliente, linea(tornillo, 1)))), 401, "NO_AUTENTICADO");
+	}
+
+	// --- Paso 8: línea de log de cada petición (contrato §10, R4-02 y R4-06, PC-14) ---
+
+	@Test
+	void paso8_cadaEnvioEscribeUnaSolaLineaConSusCampos(CapturedOutput salida) throws Exception {
+		String idOrigen = nuevoIdOrigen();
+		String cuerpo = cuerpo(idOrigen, cliente, linea(tornillo, 10));
+		MvcResult creado = crear(cuerpo).andReturn();
+		crear(cuerpo);
+
+		List<String> lineas = lineasDeLog(salida);
+		assertThat(lineas).hasSize(2);
+		Map<String, Object> creacion = JsonPath.read(lineas.get(0), "$");
+		assertThat(creacion)
+				.containsEntry("evento", "PEDIDO_CREADO")
+				.containsEntry("nivel", "INFO")
+				.containsEntry("resultado", "OK")
+				.containsEntry("pedidoId", leer(creado, "$.id"))
+				.containsEntry("idOrigen", idOrigen)
+				.containsEntry("estadoNuevo", "PENDIENTE_RESERVA")
+				.containsEntry("usuarioId", comercial)
+				.containsEntry("rol", "COMERCIAL")
+				.containsEntry("bytesRespuesta", creado.getResponse().getContentAsByteArray().length)
+				.containsKeys("fecha", "versionCliente", "versionServidor", "duracionMs");
+		assertThat(JsonPath.<String>read(lineas.get(1), "$.evento")).isEqualTo("REENVIO_ABSORBIDO");
+	}
+
+	@Test
+	void paso8_losErroresLlevanSuCodigoYQuienLosProvoca(CapturedOutput salida) throws Exception {
+		crear(cuerpo(nuevoIdOrigen(), cliente, linea(tuerca, 6)));
+		crear(cuerpo("no-es-un-uuid", cliente, linea(tuerca, 1)));
+		crearComo(comercial, "ALMACEN", cuerpo(nuevoIdOrigen(), cliente, linea(tuerca, 1)));
+
+		List<String> lineas = lineasDeLog(salida);
+		assertThat(lineas).extracting(linea -> JsonPath.<String>read(linea, "$.evento"))
+				.containsExactly("STOCK_INSUFICIENTE", "PETICION", "ACCESO_DENEGADO");
+		assertThat(lineas).extracting(linea -> JsonPath.<String>read(linea, "$.resultado"))
+				.containsExactly("STOCK_INSUFICIENTE", "DATOS_NO_VALIDOS", "ACCESO_DENEGADO");
+		assertThat(lineas).allSatisfy(
+				linea -> assertThat(JsonPath.<String>read(linea, "$.usuarioId")).isEqualTo(comercial));
+	}
+
+	@Test
+	void paso8_losLogsNoLlevanDatosPersonales(CapturedOutput salida) throws Exception {
+		crear(cuerpo(nuevoIdOrigen(), cliente, linea(tornillo, 1))).andExpect(status().isCreated());
+		crear(cuerpo(nuevoIdOrigen(), cliente, linea(tuerca, 6))).andExpect(status().isConflict());
+
+		assertThat(salida).doesNotContain("Talleres Ficticios", "Comercial ficticio", "comercial03");
+	}
+
+	/** Las líneas de las peticiones de {@link #crear}: todas llevan el mismo correlationId. */
+	private static List<String> lineasDeLog(CapturedOutput salida) {
+		return salida.getOut().lines()
+				.filter(linea -> linea.contains(CORRELATION_ID))
+				.toList();
 	}
 
 	// --- Ayudas: peticiones ---

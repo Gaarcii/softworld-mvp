@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,5 +37,20 @@ interface PedidoRepositorio extends JpaRepository<Pedido, Long>, JpaSpecificatio
             GROUP BY l.pedido.id
             """)
     List<LineasPorPedido> contarLineas(List<Long> ids);
+
+    /**
+     * Solo salen los estados que tienen algún pedido.
+     */
+    @Query("SELECT new com.softworld.backend.pedidos.PedidosPorEstado(p.estado, count(p)) FROM Pedido p GROUP BY p.estado")
+    List<PedidosPorEstado> contarPorEstado();
+
+    /**
+     * Siempre 0 mientras exista el {@code UNIQUE} de {@code id_origen}. Se cuenta sobre los datos, sin darlo por hecho,
+     * porque es la comprobación de K2.
+     */
+    @Query("SELECT count(p) - count(DISTINCT p.idOrigen) FROM Pedido p")
+    long contarDuplicados();
+
+    long countByEstadoAndFechaRegistroBefore(EstadoPedido estado, Instant fecha);
 
 }
