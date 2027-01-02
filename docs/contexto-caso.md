@@ -35,6 +35,8 @@ Si este resumen contradice al contrato, manda el contrato. Señala la contradicc
 - Idempotencia de creación por `idOrigen` (UUID generado por la PWA), con restricción UNIQUE en la base de datos.
   Reenvío con el mismo idOrigen → 200 con el pedido existente, nunca un pedido nuevo (R4-01, REQ-03).
   Es reenvío si coinciden usuario, cliente, productos y cantidades (contrato §9.1); si no, 409 `ID_ORIGEN_REUTILIZADO`.
+- En la PWA, `BorradorPedido` guarda el pedido en curso y su envío. Si no se sabe si llegó, solo se puede reenviar igual o descartar
+  (contrato §9.3). De momento vive en memoria: faltan IndexedDB (REQ-09), los reintentos automáticos y la cola (HU-06).
 - El stock se retiene al crear el pedido, en la misma transacción (D-04). `disponible = stockFisico - stockRetenido`.
 - Las transiciones son acciones explícitas (`confirmar-reserva`, `rechazar-reserva`), idempotentes por estado y con
   bloqueo optimista (`version`) (D-06, D-07).

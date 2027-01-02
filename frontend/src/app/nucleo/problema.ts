@@ -6,6 +6,13 @@ export interface CampoNoValido {
   mensaje: string;
 }
 
+/** Un producto sin unidades suficientes (contrato §7.5, `STOCK_INSUFICIENTE`). */
+export interface LineaSinStock {
+  productoId: string;
+  solicitado: number;
+  disponible: number;
+}
+
 /** Error de la API (Problem Details, contrato §8) o fallo de red, listo para enseñarlo. */
 export interface Problema {
   /** `codigo` del contrato, o `SIN_CONEXION` y `SIN_RESPUESTA`, que son propios de la PWA. */
@@ -13,6 +20,8 @@ export interface Problema {
   /** Texto para la persona usuaria: qué ha pasado y qué puede hacer. */
   mensaje: string;
   errores: CampoNoValido[];
+  /** Solo con `STOCK_INSUFICIENTE`. */
+  lineas?: LineaSinStock[];
   correlationId?: string;
 }
 
@@ -28,6 +37,7 @@ export function aProblema(error: unknown): Problema {
         codigo: cuerpo.codigo,
         mensaje: cuerpo.detail,
         errores: cuerpo.errores ?? [],
+        lineas: cuerpo.lineas,
         correlationId: cuerpo.correlationId,
       };
     }
@@ -59,6 +69,7 @@ interface ProblemDetails {
   codigo: string;
   detail: string;
   errores?: CampoNoValido[];
+  lineas?: LineaSinStock[];
   correlationId?: string;
 }
 
