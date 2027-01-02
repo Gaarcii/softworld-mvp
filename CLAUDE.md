@@ -12,7 +12,7 @@ Monorepo del MVP de SoftWorld (Proyecto Intermodular DAM), recién generado a pa
 - `docs/contexto-caso.md`: contexto del caso, estados, reglas críticas, tecnologías y decisiones.
 - `docs/api/contrato-api.md`: contrato de la API v1, la fuente de verdad técnica del backend y de la PWA.
 - `docs/plan-trabajo-ut4-ut5.md`: alcance, calendario y reparto de tareas.
-- `scripts/`: `datos-sinteticos.sql` (R4-09), con sus usuarios y casos en `scripts/README.md`. Si una migración cambia las tablas, actualízalo.
+- `scripts/`: `generar-iconos.py` (imágenes de la PWA) y `datos-sinteticos.sql` (R4-09), con sus usuarios y casos en `scripts/README.md`. Si una migración cambia las tablas, actualízalo.
 
 Los comentarios de `.gitignore` hacen referencia a requisitos con identificadores tipo `R4-10`; respeta esa nomenclatura si aparece en otros sitios.
 
@@ -73,6 +73,12 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 - Arranque standalone: `src/main.ts` → `app.config.ts` (router + service worker) → componente `App`. Rutas en `app.routes.ts`.
 - `src/app/nucleo/` (ADR-007): sesión, interceptor de la API, guardas, `aProblema()` para los errores y `secciones.ts` (menú y roles).
   Una pantalla nueva sustituye a `EnConstruccion` en `app.routes.ts`. En los tests, `src/app/pruebas.ts` monta la app con un servidor simulado.
+- Diseño (ADR-009): letra, colores, iconos y piezas comunes (`.boton`, `.campo`, `.aviso`, `.vacio`, `.etiqueta`, `.tarjeta`, `.portada`,
+  `.tabla`, `.filas`, `.escena`…) están en `src/sistema-diseno.scss`, con un índice arriba. Úsalos en las pantallas nuevas; el `.scss` de un
+  componente solo coloca, sin colores propios. El color y el signo de un estado salen de `[attr.data-estado]`.
+- Tamaños: usa `@container` con medidas en `em` (`main` es el contenedor `pagina`), para que el texto al 200 % también cambie la disposición.
+- Los archivos nuevos de `public/` que hagan falta sin conexión se añaden a `ngsw-config.json`.
+- Logos e iconos: si cambian los originales de `public/logos/`, ejecuta `python3 scripts/generar-iconos.py`.
 - `ng serve` reenvía `/api` a `localhost:8080` (`proxy.conf.json`).
 - PWA: `@angular/service-worker` registrado solo fuera de dev mode (`ngsw-config.json`, `public/manifest.webmanifest`, iconos en `public/icons/`). Para probar el SW hay que usar un build de producción servido estáticamente, no `ng serve`.
 - Los componentes nuevos se generan con SCSS y prefijo `app`. Presupuestos de producción: 500 kB aviso / 1 MB error inicial; 4 kB / 8 kB por estilo de componente.
@@ -84,4 +90,4 @@ No hay linter configurado (ni ESLint ni Checkstyle/Spotless).
 - `.claude/settings.local.json` es personal y está ignorado; la configuración compartida de Claude va en `.claude/settings.json`.
 - Flujo de trabajo (ramas, commits, PR, DoD): ver `CONTRIBUTING.md`. Usa siempre el formato de rama y commit con ID (`HU-xx`, `REQ-xx`…).
 - Si un cambio toca la API, actualiza `docs/api/contrato-api.md` en el mismo cambio.
-- CI: `.github/workflows/backend.yml` ejecuta `./gradlew build` (Java 21, Testcontainers) en cada PR y en cada push a `main`. Sin filtro de rutas a propósito, porque el check es obligatorio para fusionar. El frontend aún no tiene job.
+- CI: `.github/workflows/backend.yml` ejecuta `./gradlew build` (Java 21, Testcontainers) en cada PR y en cada push a `main`. Sin filtro de rutas a propósito, porque el check es obligatorio para fusionar. El frontend aún no tiene job.

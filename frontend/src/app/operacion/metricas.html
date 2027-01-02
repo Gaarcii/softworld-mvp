@@ -1,78 +1,141 @@
-<h1>Métricas</h1>
-
-<p role="status">
-  @if (metricas.isLoading()) {
-    Cargando las métricas…
-  } @else if (metricas.hasValue()) {
-    Datos de las {{ metricas.value().generadoEn | date: 'HH:mm:ss' }}
-  }
-</p>
+<div class="cabecera-pagina">
+  <h1>Métricas</h1>
+  <div class="actualizar">
+    <p role="status" [class.cargando]="metricas.isLoading()">
+      @if (metricas.isLoading()) {
+        Cargando las métricas…
+      } @else if (metricas.hasValue()) {
+        Datos de las {{ metricas.value().generadoEn | date: 'HH:mm:ss' }}
+      }
+    </p>
+    <button type="button" class="boton boton-secundario" (click)="metricas.reload()">
+      <span class="icono icono-actualizar" aria-hidden="true"></span>
+      Actualizar
+    </button>
+  </div>
+</div>
 
 <div role="alert">
   @if (problema(); as p) {
-    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+    <p class="vacio fallo">{{ p.mensaje }}</p>
   }
 </div>
 
-<button type="button" class="boton boton-secundario" (click)="metricas.reload()">Actualizar</button>
-
 @if (metricas.hasValue()) {
   @let datos = metricas.value();
-
-  <h2>Pedidos</h2>
-  <dl>
-    @for (estado of estados; track estado[0]) {
-      <div>
-        <dt>{{ estado[1] }}</dt>
-        <dd>{{ datos.pedidosPorEstado[estado[0]] }}</dd>
+  <div class="tablero">
+    <section class="tarjeta" aria-labelledby="titulo-pedidos">
+      <h2 id="titulo-pedidos">Pedidos por estado</h2>
+      <!-- El dibujo repite las cifras de debajo: el lector de pantalla se lo salta. -->
+      <div class="barra" aria-hidden="true">
+        @for (estado of estados; track estado[0]) {
+          @let cuantos = datos.pedidosPorEstado[estado[0]];
+          @if (cuantos > 0) {
+            <span
+              [attr.data-estado]="estado[0]"
+              [style.flex-grow]="cuantos"
+              [title]="estado[1] + ': ' + cuantos"
+            ></span>
+          }
+        }
       </div>
-    }
-    <div>
-      <dt>Más de 30 minutos esperando al almacén</dt>
-      <dd>{{ datos.pedidosPendientesMasDe30Min }}</dd>
-    </div>
-  </dl>
+      <dl class="estados">
+        @for (estado of estados; track estado[0]) {
+          <div>
+            <dt>
+              <span class="etiqueta" [attr.data-estado]="estado[0]">{{ estado[1] }}</span>
+            </dt>
+            <dd class="cifra">{{ datos.pedidosPorEstado[estado[0]] }}</dd>
+          </div>
+        }
+      </dl>
+      <dl class="espera">
+        <div [attr.data-estado]="datos.pedidosPendientesMasDe30Min > 0 ? 'PENDIENTE' : null">
+          <dt>Más de 30 minutos esperando al almacén</dt>
+          <dd class="cifra">{{ datos.pedidosPendientesMasDe30Min }}</dd>
+        </div>
+      </dl>
+    </section>
 
-  <h2>Control de duplicados</h2>
-  <dl>
-    <div [class.mal]="datos.pedidosDuplicados > 0">
-      <dt>Pedidos duplicados</dt>
-      <dd>{{ datos.pedidosDuplicados }}</dd>
-      <dd class="nota">
-        {{
-          datos.pedidosDuplicados > 0
-            ? 'Error: el control de duplicados ha fallado'
-            : 'Correcto: tiene que ser 0'
-        }}
-      </dd>
-    </div>
-    <div>
-      <dt>Reenvíos sin duplicar el pedido</dt>
-      <dd>{{ datos.reenviosAbsorbidos }}</dd>
-      <dd class="nota">Desde el {{ datos.contandoDesde | date: 'dd/MM/yyyy HH:mm' }}</dd>
-    </div>
-  </dl>
+    <section
+      class="tarjeta control noche"
+      [class.mal]="datos.pedidosDuplicados > 0"
+      aria-labelledby="titulo-control"
+    >
+      <h2 id="titulo-control">Control de duplicados</h2>
+      <dl>
+        <div class="grande">
+          <dt>Pedidos duplicados</dt>
+          <dd class="cifra">{{ datos.pedidosDuplicados }}</dd>
+          <dd
+            class="nota"
+            [attr.data-estado]="datos.pedidosDuplicados > 0 ? 'CONFLICTO' : 'COMPLETADO'"
+          >
+            <span class="etiqueta">
+              {{
+                datos.pedidosDuplicados > 0
+                  ? 'Error: el control de duplicados ha fallado'
+                  : 'Correcto: tiene que ser 0'
+              }}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Reenvíos sin duplicar el pedido</dt>
+          <dd class="cifra">{{ datos.reenviosAbsorbidos }}</dd>
+          <dd class="nota">Desde el {{ datos.contandoDesde | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
 
   <h2>Última hora</h2>
-  <dl>
-    <div>
-      <dt>Errores al enviar pedidos</dt>
-      <dd>{{ datos.erroresSincronizacionUltimaHora }}</dd>
+  <dl class="hora">
+    <div class="tarjeta">
+      <dt>
+        <span class="placa-icono" aria-hidden="true"><span class="icono icono-enviar"></span></span>
+        Errores al enviar pedidos
+      </dt>
+      <dd class="cifra">{{ datos.erroresSincronizacionUltimaHora }}</dd>
       <dd class="nota">Sin stock, datos no válidos o fallo del servidor</dd>
     </div>
-    <div>
-      <dt>Fallos del servidor</dt>
-      <dd>{{ datos.errores5xxUltimaHora }}</dd>
+    <div class="tarjeta">
+      <dt>
+        <span class="placa-icono" aria-hidden="true">
+          <span class="icono icono-servidor"></span>
+        </span>
+        Fallos del servidor
+      </dt>
+      <dd class="cifra">{{ datos.errores5xxUltimaHora }}</dd>
     </div>
-    <div>
-      <dt>Tiempo para crear un pedido</dt>
-      <dd>{{ enMs(datos.latenciaP95CrearPedidoMs) }}</dd>
+    <div class="tarjeta">
+      <dt>
+        <span class="placa-icono" aria-hidden="true"
+          ><span class="icono icono-nuevo-pedido"></span
+        ></span>
+        Tiempo para crear un pedido
+      </dt>
+      <dd class="cifra">{{ enMs(datos.latenciaP95CrearPedidoMs) }}</dd>
       <dd class="nota">El 95 % tarda esto o menos</dd>
     </div>
-    <div>
-      <dt>Tiempo para consultar un pedido</dt>
-      <dd>{{ enMs(datos.latenciaP95ConsultarPedidoMs) }}</dd>
+    <div class="tarjeta">
+      <dt>
+        <span class="placa-icono" aria-hidden="true">
+          <span class="icono icono-velocidad"></span>
+        </span>
+        Tiempo para consultar un pedido
+      </dt>
+      <dd class="cifra">{{ enMs(datos.latenciaP95ConsultarPedidoMs) }}</dd>
       <dd class="nota">El 95 % tarda esto o menos. Objetivo: menos de 3000 ms</dd>
+      @if (datos.latenciaP95ConsultarPedidoMs !== null) {
+        <!-- Cuánto se ha gastado de los 3000 ms del objetivo. -->
+        <dd class="medidor" aria-hidden="true">
+          <span
+            [style.--tiempo]="datos.latenciaP95ConsultarPedidoMs"
+            [class.pasado]="datos.latenciaP95ConsultarPedidoMs >= 3000"
+          ></span>
+        </dd>
+      }
     </div>
   </dl>
 }

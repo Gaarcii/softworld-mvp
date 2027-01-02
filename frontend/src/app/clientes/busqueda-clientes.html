@@ -1,61 +1,92 @@
-<h1>Clientes</h1>
-
-<form role="search" (submit)="buscar($event)" novalidate>
-  <div class="campo">
-    <label for="q">Nombre o código del cliente</label>
-    <input
-      #campo
-      id="q"
-      type="search"
-      autocomplete="off"
-      [value]="texto()"
-      (input)="texto.set(campo.value)"
-      [attr.aria-invalid]="errorTexto() ? true : null"
-      [attr.aria-describedby]="errorTexto() ? 'q-error' : null"
-    />
-    @if (errorTexto(); as mensaje) {
-      <p class="campo-error" id="q-error">{{ mensaje }}</p>
+<section class="portada noche" [class.abierta]="!q()" aria-labelledby="titulo">
+  <div class="busqueda">
+    <h1 id="titulo">Clientes</h1>
+    @if (!q()) {
+      <p class="entradilla">
+        Busca un cliente para ver su ficha y sus pedidos. Vale con una parte del nombre.
+      </p>
     }
+    <form class="linea-busqueda" role="search" (submit)="buscar($event)" novalidate>
+      <div class="campo">
+        <label for="q">Nombre o código del cliente</label>
+        <span class="entrada">
+          <span class="icono icono-buscar" aria-hidden="true"></span>
+          <input
+            #campo
+            id="q"
+            type="search"
+            autocomplete="off"
+            [value]="texto()"
+            (input)="texto.set(campo.value)"
+            [attr.aria-invalid]="errorTexto() ? true : null"
+            [attr.aria-describedby]="errorTexto() ? 'q-error' : null"
+          />
+        </span>
+        @if (errorTexto(); as mensaje) {
+          <p class="campo-error" id="q-error">{{ mensaje }}</p>
+        }
+      </div>
+      <button type="submit" class="boton">Buscar</button>
+    </form>
   </div>
-  <button type="submit" class="boton">Buscar</button>
-</form>
+  <img src="ilustraciones/buscar.svg" alt="" width="288" height="234" />
+</section>
 
 <div role="alert">
   @if (problema(); as p) {
-    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+    <p class="vacio fallo">{{ p.mensaje }}</p>
   }
 </div>
 @if (problema()) {
   <button type="button" class="boton boton-secundario" (click)="clientes.reload()">
+    <span class="icono icono-actualizar" aria-hidden="true"></span>
     Reintentar
   </button>
 }
 
 <!-- Siempre en la página: un lector de pantalla solo anuncia los cambios de una región que ya existía. -->
-<p #estado role="status" tabindex="-1">{{ resumen() }}</p>
+<p
+  #estado
+  role="status"
+  tabindex="-1"
+  [class.cargando]="clientes.isLoading()"
+  [class.vacio]="clientes.hasValue() && clientes.value().totalElementos === 0"
+>
+  @if (resumen(); as texto) {
+    {{ texto }}
+  }
+</p>
 
 @if (clientes.hasValue()) {
   @let resultado = clientes.value();
   @if (resultado.contenido.length > 0) {
-    <ul class="resultados">
+    <ul class="rejilla">
       @for (cliente of resultado.contenido; track cliente.id) {
         <li>
-          <a [routerLink]="['/clientes', cliente.id]" queryParamsHandling="preserve">
-            <span class="nombre">{{ cliente.nombre }}</span>
-            <span>{{ cliente.id }}</span>
+          <a
+            class="tarjeta tarjeta-enlace"
+            [routerLink]="['/clientes', cliente.id]"
+            queryParamsHandling="preserve"
+          >
+            <span class="cubo" aria-hidden="true">{{ cliente.nombre.charAt(0) }}</span>
+            <span class="fila-texto">
+              <span class="nombre">{{ cliente.nombre }}</span>
+              <span class="detalle cifras">{{ cliente.id }}</span>
+            </span>
           </a>
         </li>
       }
     </ul>
   }
   @if (resultado.totalPaginas > 1) {
-    <nav class="paginas" aria-label="Páginas de resultados">
+    <nav class="paginacion" aria-label="Páginas de resultados">
       @if (resultado.pagina > 0) {
         <button
           type="button"
           class="boton boton-secundario"
           (click)="irAPagina(resultado.pagina - 1)"
         >
+          <span class="icono icono-retroceder" aria-hidden="true"></span>
           Anterior
         </button>
       }
@@ -66,8 +97,11 @@
           (click)="irAPagina(resultado.pagina + 1)"
         >
           Siguiente
+          <span class="icono icono-avanzar" aria-hidden="true"></span>
         </button>
       }
     </nav>
   }
+} @else if (clientes.isLoading()) {
+  <div class="esqueleto" aria-hidden="true"></div>
 }

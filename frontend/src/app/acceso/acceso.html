@@ -1,54 +1,80 @@
 <main>
-  <h1>Entrar en SoftWorld</h1>
+  <div class="hoja">
+    <div class="panel">
+      <img
+        class="logo"
+        src="logos/logo-acceso.png"
+        alt="Solutions Software S.A."
+        width="469"
+        height="384"
+      />
+      <h1>Entrar en SoftWorld</h1>
 
-  <div class="avisos" role="alert">
-    @if (aviso()) {
-      <p class="aviso aviso-error">{{ aviso() }}</p>
-    } @else if (caducada()) {
-      <p class="aviso">Tu sesión ha caducado. Vuelve a entrar para continuar.</p>
-    }
+      <div role="alert">
+        @if (aviso()) {
+          <p class="aviso aviso-error">{{ aviso() }}</p>
+        } @else if (caducada()) {
+          <p class="aviso">Tu sesión ha caducado. Vuelve a entrar para continuar.</p>
+        }
+      </div>
+
+      <form [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
+        <div class="campo">
+          <label for="usuario">Usuario</label>
+          <span class="entrada">
+            <span class="icono icono-usuario" aria-hidden="true"></span>
+            <input
+              #usuario
+              id="usuario"
+              type="text"
+              formControlName="usuario"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-required="true"
+              [attr.aria-invalid]="errores().usuario ? true : null"
+              [attr.aria-describedby]="errores().usuario ? 'usuario-error' : null"
+            />
+          </span>
+          @if (errores().usuario; as mensaje) {
+            <p class="campo-error" id="usuario-error">{{ mensaje }}</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="contrasena">Contraseña</label>
+          <span class="entrada">
+            <span class="icono icono-candado" aria-hidden="true"></span>
+            <input
+              #contrasena
+              id="contrasena"
+              type="password"
+              formControlName="contrasena"
+              autocomplete="current-password"
+              aria-required="true"
+              [attr.aria-invalid]="errores().contrasena ? true : null"
+              [attr.aria-describedby]="errores().contrasena ? 'contrasena-error' : null"
+            />
+          </span>
+          @if (errores().contrasena; as mensaje) {
+            <p class="campo-error" id="contrasena-error">{{ mensaje }}</p>
+          }
+        </div>
+
+        <!-- aria-disabled y no disabled: un botón desactivado pierde el foco y el teclado se queda sin sitio. -->
+        <button
+          type="submit"
+          class="boton boton-grande"
+          [attr.aria-disabled]="enviando() ? true : null"
+        >
+          {{ enviando() ? 'Entrando…' : 'Entrar' }}
+        </button>
+      </form>
+    </div>
   </div>
 
-  <form [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
-    <div class="campo">
-      <label for="usuario">Usuario</label>
-      <input
-        #usuario
-        id="usuario"
-        type="text"
-        formControlName="usuario"
-        autocomplete="username"
-        autocapitalize="none"
-        spellcheck="false"
-        aria-required="true"
-        [attr.aria-invalid]="errores().usuario ? true : null"
-        [attr.aria-describedby]="errores().usuario ? 'usuario-error' : null"
-      />
-      @if (errores().usuario; as mensaje) {
-        <p class="campo-error" id="usuario-error">{{ mensaje }}</p>
-      }
-    </div>
-
-    <div class="campo">
-      <label for="contrasena">Contraseña</label>
-      <input
-        #contrasena
-        id="contrasena"
-        type="password"
-        formControlName="contrasena"
-        autocomplete="current-password"
-        aria-required="true"
-        [attr.aria-invalid]="errores().contrasena ? true : null"
-        [attr.aria-describedby]="errores().contrasena ? 'contrasena-error' : null"
-      />
-      @if (errores().contrasena; as mensaje) {
-        <p class="campo-error" id="contrasena-error">{{ mensaje }}</p>
-      }
-    </div>
-
-    <!-- aria-disabled y no disabled: un botón desactivado pierde el foco y el teclado se queda sin sitio. -->
-    <button type="submit" class="boton" [attr.aria-disabled]="enviando() ? true : null">
-      {{ enviando() ? 'Entrando…' : 'Entrar' }}
-    </button>
-  </form>
+  <div class="escenario">
+    <p class="lema">Cada pedido, <strong>una sola vez.</strong></p>
+    <img src="ilustraciones/acceso.svg" alt="" width="790" height="568" />
+  </div>
 </main>

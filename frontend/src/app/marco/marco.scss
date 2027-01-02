@@ -1,65 +1,33 @@
+// El contenido es una hoja clara sobre el azul oscuro de la marca. Las medidas en em cuentan el tamaño del texto: con el
+// texto al 200 % o el móvil tumbado, el menú pasa a la cabecera para no tapar ni estrechar el contenido (R4-08).
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 header {
+  --foco: var(--claro);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borde);
-}
-
-.marca {
-  font-weight: 700;
-}
-
-nav {
-  flex: 1 1 auto;
-}
-
-ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  color: var(--texto);
-  text-decoration: none;
-  border-bottom: 3px solid transparent;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  &.activa {
-    font-weight: 600;
-    border-bottom-color: var(--primario);
-  }
-}
-
-.cuenta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-
-  a {
-    color: var(--primario);
-    text-decoration: underline;
-  }
+  gap: var(--hueco-s) var(--hueco-m);
+  padding: 0.75rem min(1rem, 4vw);
+  color: var(--claro);
+  background: var(--rejilla) var(--marca-oscura);
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5rem min(1.25rem, 5vw) 2rem;
+  background: var(--fondo);
+  border-radius: var(--radio-panel) var(--radio-panel) 0 0;
+  container: pagina / inline-size;
 
   // El foco llega aquí por código, no al tabular: el contorno alrededor de toda la página solo molesta.
   &:focus {
@@ -67,18 +35,313 @@ main {
   }
 }
 
-.saltar {
-  position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 1;
-  padding: 0.5rem 1rem;
+.marca,
+.usuario,
+nav a,
+.salir,
+.sin-enviar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 
-  &:not(:focus) {
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
+// La mitad oscura del símbolo no se ve sobre azul: va siempre sobre blanco.
+.placa {
+  background: var(--superficie);
+
+  img {
+    width: auto;
+    height: 1.75rem;
+  }
+}
+
+.aplicacion {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hueco-xs);
+  list-style: none;
+}
+
+nav a,
+.salir,
+.sin-enviar {
+  min-height: var(--control);
+  padding: 0.5rem 0.75rem;
+  color: var(--claro-suave);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--ritmo),
+    background-color var(--ritmo);
+}
+
+nav a:hover,
+.salir:hover {
+  color: var(--claro);
+  background: rgb(255 255 255 / 10%);
+}
+
+nav a.activa {
+  color: var(--claro);
+  background: var(--marca-viva);
+  forced-color-adjust: none;
+}
+
+.dibujo {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.cuenta {
+  display: flex;
+  flex: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--hueco-s);
+}
+
+.usuario {
+  font-size: var(--letra-s);
+
+  .cubo {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 0.9375rem;
+  }
+}
+
+.sin-enviar {
+  color: var(--atencion);
+  background: var(--atencion-fondo);
+
+  &:hover {
+    background: var(--superficie);
+  }
+}
+
+// Móvil: el menú va abajo, al alcance del pulgar, con «Nuevo pedido» destacado.
+@media (min-width: 20em) and (max-width: 47.99em) and (min-height: 30em) {
+  nav {
+    --foco: var(--marca-viva);
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom));
+    background: var(--superficie);
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -0.25rem 1.5rem rgb(2 38 74 / 14%);
+  }
+
+  ul {
+    flex-wrap: nowrap;
+  }
+
+  li {
+    flex: 1 1 0;
+  }
+
+  nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.75rem;
+    padding: 0.25rem;
+    color: var(--texto-suave);
+    font-size: var(--letra-xs);
+    text-align: center;
+
+    &:hover {
+      color: var(--titulo);
+      background: transparent;
+    }
+
+    &.activa {
+      color: var(--primario);
+      background: transparent;
+      font-weight: 700;
+
+      .dibujo {
+        background: var(--primario-suave);
+      }
+    }
+
+    &[href='/nuevo-pedido'] .dibujo {
+      width: 3.25rem;
+      height: 3.25rem;
+      margin-top: -1.75rem;
+      color: var(--claro);
+      background: var(--primario);
+      border: 0.25rem solid var(--superficie);
+    }
+  }
+
+  .dibujo {
+    width: 3.5rem;
+    height: 1.875rem;
+    border-radius: 2rem;
+    font-size: 1.1875rem;
+  }
+
+  // Sitio para que el final de la página no quede debajo del menú.
+  main {
+    padding-bottom: 7.5rem;
+  }
+
+  // Símbolo, «SoftWorld» con el nombre de la persona debajo y «Salir». El aviso, en su propia línea.
+  header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+  }
+
+  .marca,
+  .cuenta {
+    display: contents;
+  }
+
+  .placa {
+    grid-row: 1 / 3;
+  }
+
+  .aplicacion {
+    line-height: 1.2;
+  }
+
+  .usuario {
+    grid-area: 2 / 2;
+    color: var(--claro-suave);
+    font-size: var(--letra-xs);
+
+    .cubo {
+      display: none;
+    }
+  }
+
+  .salir {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+
+  .sin-enviar {
+    grid-area: 3 / 1 / 4 / 4;
+    margin-top: 0.75rem;
+  }
+}
+
+// Tableta: menú a un lado, con el nombre debajo de cada icono.
+@media (min-width: 48em) and (min-height: 30em) {
+  :host {
+    flex-direction: row;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    flex: none;
+    flex-flow: column;
+    align-items: stretch;
+    gap: 2rem;
+    width: 7.5rem;
+    height: 100dvh;
+    padding: 1.5rem 0.625rem;
+    overflow-y: auto;
+  }
+
+  main {
+    margin: 0.75rem 0.75rem 0.75rem 0;
+    padding: 2rem;
+    border-radius: var(--radio-panel);
+  }
+
+  .marca {
+    justify-content: center;
+  }
+
+  .aplicacion {
+    display: none;
+  }
+
+  .placa {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 1rem;
+
+    img {
+      height: 2.25rem;
+    }
+  }
+
+  ul,
+  .cuenta {
+    flex-flow: column;
+    align-items: stretch;
+  }
+
+  .usuario,
+  nav a,
+  .salir,
+  .sin-enviar {
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.625rem 0;
+    font-size: var(--letra-xs);
+    text-align: center;
+  }
+
+  .icono {
+    font-size: 1.1875rem;
+  }
+
+  .usuario {
+    margin-top: auto;
+  }
+}
+
+// Ordenador: menú completo.
+@media (min-width: 72em) and (min-height: 30em) {
+  header {
+    width: 17rem;
+    padding: 1.75rem 1rem;
+  }
+
+  main {
+    padding: 2.25rem 2.5rem;
+  }
+
+  .marca {
+    justify-content: flex-start;
+    padding-left: 0.25rem;
+  }
+
+  .aplicacion {
+    display: inline;
+    font-size: 1.5rem;
+  }
+
+  .usuario,
+  nav a,
+  .salir,
+  .sin-enviar {
+    flex-direction: row;
+    gap: 0.875rem;
+    padding: 0.75rem 1rem;
+    font-size: var(--letra-m);
+    text-align: left;
+  }
+
+  .usuario {
+    padding-block: 1rem 0.25rem;
+    border-top: 1px solid rgb(255 255 255 / 14%);
   }
 }

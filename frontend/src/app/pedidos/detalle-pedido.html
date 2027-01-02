@@ -1,77 +1,141 @@
-<!-- Conserva los parámetros de la URL, que son los filtros de la lista de la que se viene. -->
-<p><a routerLink="/pedidos" queryParamsHandling="preserve">Volver a los pedidos</a></p>
+<div class="cabecera-pagina">
+  <!-- Conserva los parámetros de la URL, que son los filtros de la lista de la que se viene. -->
+  <a class="volver" routerLink="/pedidos" queryParamsHandling="preserve">
+    <span class="icono icono-volver" aria-hidden="true"></span>
+    Volver a los pedidos
+  </a>
+  <p role="status" [class.cargando]="cargando()">
+    @if (cargando()) {
+      Comprobando el estado del pedido…
+    }
+  </p>
+</div>
 
-<h1>Pedido {{ id() }}</h1>
-
-<p role="status">{{ cargando() ? 'Comprobando el estado del pedido…' : '' }}</p>
+<header class="portada" [attr.data-estado]="pedido.hasValue() ? pedido.value().estado : null">
+  <div class="situacion">
+    <h1 class="cifras">Pedido {{ id() }}</h1>
+    @if (pedido.hasValue()) {
+      @let datos = pedido.value();
+      <dl class="datos">
+        <div class="principal">
+          <dt class="solo-lector">Estado</dt>
+          <dd class="estado">{{ nombreEstado[datos.estado] }}</dd>
+        </div>
+        @if (datos.motivo) {
+          <div class="principal">
+            <dt>Motivo</dt>
+            <dd>{{ datos.motivo }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Registrado</dt>
+          <dd class="cifras">{{ datos.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+      </dl>
+    }
+    @if (problema()?.codigo !== 'PEDIDO_NO_ENCONTRADO') {
+      <button type="button" class="boton boton-claro" (click)="actualizar()">
+        <span class="icono icono-actualizar" aria-hidden="true"></span>
+        Actualizar estado
+      </button>
+    }
+  </div>
+  @if (pedido.hasValue()) {
+    <div class="ilustracion">
+      @switch (pedido.value().estado) {
+        @case ('PENDIENTE_RESERVA') {
+          <img src="ilustraciones/almacen.svg" alt="" width="278" height="269" />
+        }
+        @case ('CONFIRMADO') {
+          <img src="ilustraciones/caja.svg" alt="" width="257" height="196" />
+        }
+        @default {
+          <img src="ilustraciones/caja-abierta.svg" alt="" width="257" height="212" />
+        }
+      }
+      <span class="sello"></span>
+    </div>
+  }
+</header>
 
 <div role="alert">
   @if (problema(); as p) {
-    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+    <p class="vacio fallo">{{ p.mensaje }}</p>
   }
 </div>
 
-@if (problema()?.codigo !== 'PEDIDO_NO_ENCONTRADO') {
-  <button type="button" class="boton boton-secundario" (click)="actualizar()">
-    Actualizar estado
-  </button>
-}
-
 @if (pedido.hasValue()) {
   @let datos = pedido.value();
-  <dl>
-    <dt>Estado</dt>
-    <dd class="estado">{{ nombreEstado[datos.estado] }}</dd>
-    @if (datos.motivo) {
-      <dt>Motivo</dt>
-      <dd>{{ datos.motivo }}</dd>
-    }
-    <dt>Cliente</dt>
-    <dd>
-      @if (puedeVerCliente()) {
-        <a [routerLink]="['/clientes', datos.clienteId]">{{ datos.clienteNombre }}</a>
-      } @else {
-        {{ datos.clienteNombre }}
-      }
-      ({{ datos.clienteId }})
-    </dd>
-    <dt>Registrado</dt>
-    <dd>{{ datos.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
-  </dl>
-
-  <h2>Productos</h2>
-  <ul>
-    @for (linea of lineas(); track linea.numero) {
-      <li>
-        <span>
-          @if (linea.descripcion) {
-            <strong>{{ linea.descripcion }}</strong> ·
-          }
-          {{ linea.productoId }}
-        </span>
-        <span>Cantidad: {{ linea.cantidad }} {{ linea.unidad }}</span>
-      </li>
-    }
-  </ul>
-}
-
-@if (pedido.hasValue() && historial.hasValue()) {
-  <h2>Historial</h2>
-  <ol>
-    @for (cambio of historial.value(); track $index) {
-      <li>
-        <strong>
-          {{ cambio.estadoAnterior ? nombreCorto[cambio.estadoNuevo] : 'Pedido registrado' }}
-        </strong>
-        <span>
-          {{ cambio.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ nombreRol[cambio.rol] }} ({{
-            cambio.usuarioId
-          }})
-        </span>
-        @if (cambio.motivo) {
-          <span class="motivo">Motivo: {{ cambio.motivo }}</span>
+  <div class="columnas">
+    <section class="tarjeta" aria-labelledby="titulo-productos">
+      <h2 id="titulo-productos">Productos</h2>
+      <ul class="filas">
+        @for (linea of lineas(); track linea.numero) {
+          <li class="fila">
+            <span class="cubo cubo-carton" aria-hidden="true"></span>
+            <span class="fila-texto">
+              @if (linea.descripcion) {
+                <span class="nombre">{{ linea.descripcion }}</span>
+                <span class="solo-lector"> · </span>
+                <span class="detalle cifras">{{ linea.productoId }}</span>
+              } @else {
+                <span class="nombre cifras">{{ linea.productoId }}</span>
+              }
+            </span>
+            <span class="cantidad cifras">
+              <span class="solo-lector">Cantidad: </span>
+              <strong>{{ linea.cantidad }}</strong> {{ linea.unidad }}
+            </span>
+          </li>
         }
-      </li>
-    }
-  </ol>
+      </ul>
+    </section>
+
+    <div class="lateral">
+      <section class="tarjeta" aria-labelledby="titulo-cliente">
+        <h2 id="titulo-cliente">Cliente</h2>
+        <div class="quien">
+          <span class="cubo" aria-hidden="true">{{ datos.clienteNombre.charAt(0) }}</span>
+          <div class="fila-texto">
+            @if (puedeVerCliente()) {
+              <a [routerLink]="['/clientes', datos.clienteId]">{{ datos.clienteNombre }}</a>
+            } @else {
+              <span class="nombre">{{ datos.clienteNombre }}</span>
+            }
+            <span class="detalle cifras">{{ datos.clienteId }}</span>
+          </div>
+        </div>
+      </section>
+
+      @if (historial.hasValue()) {
+        <section class="tarjeta" aria-labelledby="titulo-historial">
+          <h2 id="titulo-historial">Historial</h2>
+          <div class="historial">
+            <ol>
+              @for (cambio of historial.value(); track $index) {
+                <li [attr.data-estado]="cambio.estadoAnterior ? cambio.estadoNuevo : 'COMPLETADO'">
+                  <strong class="nombre">
+                    {{
+                      cambio.estadoAnterior ? nombreCorto[cambio.estadoNuevo] : 'Pedido registrado'
+                    }}
+                  </strong>
+                  <span class="detalle cifras">
+                    {{ cambio.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ nombreRol[cambio.rol] }} ({{
+                      cambio.usuarioId
+                    }})
+                  </span>
+                  @if (cambio.motivo) {
+                    <span class="motivo">Motivo: {{ cambio.motivo }}</span>
+                  }
+                </li>
+              }
+            </ol>
+            @if (datos.estado === 'PENDIENTE_RESERVA') {
+              <p class="espera">Falta la respuesta del almacén</p>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
 }

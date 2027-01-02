@@ -1,7 +1,12 @@
-<button type="button" class="saltar" (click)="irAlContenido()">Saltar al contenido</button>
+<button type="button" class="saltar boton" (click)="irAlContenido()">Saltar al contenido</button>
 
 <header>
-  <span class="marca">SoftWorld</span>
+  <div class="marca">
+    <span class="placa placa-icono">
+      <img src="logos/simbolo-cabecera.png" alt="Solutions Software S.A." width="30" height="36" />
+    </span>
+    <span class="aplicacion">SoftWorld</span>
+  </div>
   <nav aria-label="Principal">
     <ul>
       @for (seccion of secciones(); track seccion.ruta) {
@@ -10,23 +15,40 @@
             [routerLink]="['/', seccion.ruta]"
             routerLinkActive="activa"
             ariaCurrentWhenActive="page"
-            >{{ seccion.titulo }}</a
           >
+            <span class="dibujo" aria-hidden="true">
+              <span [class]="'icono icono-' + seccion.ruta"></span>
+            </span>
+            {{ seccion.titulo }}
+          </a>
         </li>
       }
     </ul>
   </nav>
   <div class="cuenta">
     @if (sinSincronizar().length > 0) {
-      <a routerLink="/pedidos">
-        {{ sinSincronizar().length }}
-        {{ sinSincronizar().length === 1 ? 'pedido sin enviar' : 'pedidos sin enviar' }}
+      <a class="sin-enviar" routerLink="/pedidos">
+        <span class="icono icono-sin-conexion" aria-hidden="true"></span>
+        <span>
+          {{ sinSincronizar().length }}
+          {{ sinSincronizar().length === 1 ? 'pedido sin enviar' : 'pedidos sin enviar' }}
+        </span>
       </a>
     }
-    <span>{{ usuario()?.nombre }}</span>
-    <button type="button" class="boton boton-secundario" (click)="salir()">Salir</button>
+    <span class="usuario">
+      <span class="cubo" aria-hidden="true">{{ usuario()?.nombre?.charAt(0) }}</span>
+      <span>{{ usuario()?.nombre }}</span>
+    </span>
+    <button type="button" class="salir" (click)="salir()">
+      <span class="icono icono-salir" aria-hidden="true"></span>
+      Salir
+    </button>
   </div>
 </header>
+
+<!-- Dibujos que salen justo al quedarse sin conexión: se cargan al entrar, cuando todavía la hay. -->
+<img src="ilustraciones/movil.svg" alt="" hidden />
+<img src="ilustraciones/caja-abierta.svg" alt="" hidden />
 
 <main #contenido tabindex="-1">
   <router-outlet />

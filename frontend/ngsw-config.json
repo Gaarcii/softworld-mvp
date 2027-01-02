@@ -9,7 +9,11 @@
         "files": [
           "/favicon.ico",
           "/index.csr.html",
+          "/fuentes/figtree.woff2",
+          "/ilustraciones/*.svg",
           "/index.html",
+          "/logos/logo-acceso.png",
+          "/logos/simbolo-cabecera.png",
           "/manifest.webmanifest",
           "/*.css",
           "/*.js"

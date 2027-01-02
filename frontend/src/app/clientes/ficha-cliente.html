@@ -1,18 +1,48 @@
-<!-- Conserva los parámetros de la URL, que son la búsqueda de la que se viene. -->
-<p><a routerLink="/clientes" queryParamsHandling="preserve">Volver a la búsqueda</a></p>
+<div class="cabecera-pagina">
+  <!-- Conserva los parámetros de la URL, que son la búsqueda de la que se viene. -->
+  <a class="volver" routerLink="/clientes" queryParamsHandling="preserve">
+    <span class="icono icono-volver" aria-hidden="true"></span>
+    Volver a la búsqueda
+  </a>
+  <p role="status" [class.cargando]="cliente.isLoading()">
+    @if (cliente.isLoading()) {
+      Cargando la ficha…
+    }
+  </p>
+</div>
 
-<h1>{{ cliente.hasValue() ? cliente.value().nombre : 'Ficha de cliente' }}</h1>
-
-<p role="status">{{ cliente.isLoading() ? 'Cargando la ficha…' : '' }}</p>
+<header class="portada noche">
+  <div class="quien">
+    @if (cliente.hasValue()) {
+      <span class="cubo cubo-grande" aria-hidden="true">{{
+        cliente.value().nombre.charAt(0)
+      }}</span>
+    }
+    <div>
+      <h1>{{ cliente.hasValue() ? cliente.value().nombre : 'Ficha de cliente' }}</h1>
+      @if (cliente.hasValue()) {
+        @let estado = cliente.value().estado;
+        <p class="entradilla cifras">
+          {{ cliente.value().id }}
+          <span class="etiqueta" [attr.data-estado]="estado">
+            <span class="solo-lector">Estado:</span>
+            {{ estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
+          </span>
+        </p>
+      }
+    </div>
+  </div>
+</header>
 
 <div role="alert">
   @if (problema(); as p) {
-    <p class="aviso aviso-error">{{ p.mensaje }}</p>
+    <p class="vacio fallo">{{ p.mensaje }}</p>
   }
 </div>
 @if (problema(); as p) {
   @if (p.codigo !== 'CLIENTE_NO_ENCONTRADO') {
     <button type="button" class="boton boton-secundario" (click)="cliente.reload()">
+      <span class="icono icono-actualizar" aria-hidden="true"></span>
       Reintentar
     </button>
   }
@@ -21,31 +51,51 @@
 @if (cliente.hasValue()) {
   @let ficha = cliente.value();
   @if (ficha.estado === 'INACTIVO') {
-    <p class="aviso">Este cliente está inactivo: no se le pueden hacer pedidos.</p>
+    <p class="aviso aviso-atencion">Este cliente está inactivo: no se le pueden hacer pedidos.</p>
   }
-  <dl>
-    <dt>Código</dt>
-    <dd>{{ ficha.id }}</dd>
-    <dt>Estado</dt>
-    <dd>{{ ficha.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}</dd>
-    <dt>Teléfono</dt>
-    <dd>
-      @if (ficha.contacto.telefono; as telefono) {
-        <a [href]="'tel:' + telefono">{{ telefono }}</a>
-      } @else {
-        Sin teléfono
-      }
-    </dd>
-    <dt>Correo</dt>
-    <dd>
-      @if (ficha.contacto.email; as email) {
-        <a [href]="'mailto:' + email">{{ email }}</a>
-      } @else {
-        Sin correo
-      }
-    </dd>
-  </dl>
-  <p>
-    <a routerLink="/pedidos" [queryParams]="{ clienteId: ficha.id }">Ver sus pedidos</a>
-  </p>
+  <div class="piezas">
+    <dl>
+      <div class="tarjeta">
+        <dt>
+          <span class="placa-icono" aria-hidden="true">
+            <span class="icono icono-telefono"></span>
+          </span>
+          Teléfono
+        </dt>
+        <dd>
+          @if (ficha.contacto.telefono; as telefono) {
+            <a [href]="'tel:' + telefono">{{ telefono }}</a>
+          } @else {
+            Sin teléfono
+          }
+        </dd>
+      </div>
+      <div class="tarjeta">
+        <dt>
+          <span class="placa-icono" aria-hidden="true">
+            <span class="icono icono-correo"></span>
+          </span>
+          Correo
+        </dt>
+        <dd>
+          @if (ficha.contacto.email; as email) {
+            <a [href]="'mailto:' + email">{{ email }}</a>
+          } @else {
+            Sin correo
+          }
+        </dd>
+      </div>
+    </dl>
+    <section class="tarjeta pedidos" aria-labelledby="titulo-pedidos">
+      <img src="ilustraciones/almacen.svg" alt="" width="278" height="269" />
+      <div>
+        <h2 id="titulo-pedidos">Pedidos de este cliente</h2>
+        <p>Mira cuáles esperan al almacén y cuáles están confirmados o rechazados.</p>
+        <a class="boton" routerLink="/pedidos" [queryParams]="{ clienteId: ficha.id }">
+          <span class="icono icono-pedidos" aria-hidden="true"></span>
+          Ver sus pedidos
+        </a>
+      </div>
+    </section>
+  </div>
 }

@@ -1,23 +1,112 @@
-a {
-  color: var(--primario);
+.quien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hueco-l);
+
+  > div {
+    flex: 1 1 9.5rem;
+    min-width: 0;
+  }
+
+  @container (max-width: 30em) {
+    gap: var(--hueco-m);
+
+    .cubo {
+      width: 4.5rem;
+      height: 4.5rem;
+      font-size: 1.75rem;
+    }
+  }
 }
 
+.entradilla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hueco-s) var(--hueco-m);
+  margin-top: 0.75rem;
+}
+
+.piezas,
 dl {
-  margin: 0;
-  padding: 1rem;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+  display: grid;
+  gap: var(--hueco-l);
 }
 
 dt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--texto-suave);
   font-weight: 600;
 }
 
 dd {
-  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  font-weight: 600;
 
-  &:last-child {
-    margin-bottom: 0;
+  // Más alto que el texto para acertar con el dedo.
+  a {
+    display: inline-block;
+    padding: var(--hueco-xs) 0;
+  }
+}
+
+.pedidos {
+  align-items: center;
+  text-align: center;
+
+  > div {
+    display: grid;
+    justify-items: center;
+    gap: var(--hueco-m);
+  }
+
+  img {
+    width: min(20rem, 80%);
+    height: auto;
+  }
+}
+
+// Con las dos columnas justas, un correo cabe en una línea.
+@container (min-width: 45em) and (max-width: 56.99em) {
+  dd {
+    font-size: var(--letra-l);
+  }
+}
+
+@container (min-width: 45em) {
+  // Ocupa lo que queda de página.
+  .piezas {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    max-height: 27rem;
+  }
+
+  .pedidos {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--hueco-l);
+    text-align: left;
+
+    > div {
+      justify-items: start;
+    }
+  }
+
+  .pedidos > div {
+    flex: 1 1 12rem;
+    max-width: 18rem;
+  }
+
+  .pedidos img {
+    flex: 1.4 1 11rem;
+    max-width: 21rem;
+    min-width: 0;
+  }
+
+  dl .tarjeta {
+    justify-content: space-between;
   }
 }

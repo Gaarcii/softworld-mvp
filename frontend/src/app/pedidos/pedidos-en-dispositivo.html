@@ -1,43 +1,75 @@
 <!-- Siempre en la página: un lector de pantalla solo anuncia los cambios de una región que ya existía. -->
-<p role="status">{{ cola.sincronizando() ? 'Enviando pedidos…' : aviso() }}</p>
+<p role="status" [class.cargando]="cola.sincronizando()">
+  @if (cola.sincronizando()) {
+    Enviando pedidos…
+  } @else if (aviso()) {
+    {{ aviso() }}
+  }
+</p>
 
 @if (cola.pedidos().length > 0) {
   <section aria-labelledby="titulo-dispositivo">
-    <h2 id="titulo-dispositivo">Guardados en este dispositivo</h2>
-    <ul>
+    <div class="cabecera">
+      <span class="icono icono-sin-conexion" aria-hidden="true"></span>
+      <div class="fila-texto">
+        <h2 id="titulo-dispositivo">Guardados en este dispositivo</h2>
+        @if (cola.pendientes().length > 0) {
+          <p>
+            Se envían solos al recuperar la conexión, sin duplicarse. Aún no tienen el stock
+            confirmado.
+          </p>
+        }
+      </div>
+      @if (cola.pendientes().length > 0) {
+        <button type="button" class="boton" (click)="cola.sincronizar()">
+          <span class="icono icono-enviar" aria-hidden="true"></span>
+          Enviar ahora
+        </button>
+      }
+    </div>
+    <ul class="rejilla">
       @for (pedido of cola.pedidos(); track pedido.idOrigen) {
-        <li>
-          <span class="nombre">{{ pedido.cliente.nombre }}</span>
-          <span class="sincronizacion">{{ nombre[pedido.sincronizacion] }}</span>
-          <span class="detalle">
-            {{ pedido.envio.peticion.fechaCreacionCliente | date: 'dd/MM/yyyy HH:mm' }} ·
-            {{ pedido.lineas.length === 1 ? '1 producto' : pedido.lineas.length + ' productos' }}
-          </span>
+        <li class="tarjeta" [attr.data-estado]="pedido.sincronizacion">
+          <div class="quien">
+            <span class="cubo" aria-hidden="true">{{ pedido.cliente.nombre.charAt(0) }}</span>
+            <span class="fila-texto">
+              <span class="nombre">{{ pedido.cliente.nombre }}</span>
+              <span class="detalle cifras">
+                {{ pedido.envio.peticion.fechaCreacionCliente | date: 'dd/MM/yyyy HH:mm' }} ·
+                {{
+                  pedido.lineas.length === 1 ? '1 producto' : pedido.lineas.length + ' productos'
+                }}
+              </span>
+            </span>
+          </div>
+          <span class="etiqueta">{{ nombre[pedido.sincronizacion] }}</span>
           @if (pedido.sincronizacion === 'COMPLETADO') {
-            <a [routerLink]="['/pedidos', pedido.pedido?.id]">Ver {{ pedido.pedido?.id }}</a>
+            <a class="boton boton-secundario" [routerLink]="['/pedidos', pedido.pedido?.id]">
+              Ver {{ pedido.pedido?.id }}
+            </a>
           } @else {
             @if (pedido.problema) {
-              <p class="detalle" [class.campo-error]="pedido.sincronizacion === 'CONFLICTO'">
-                {{ pedido.problema.mensaje }}
-              </p>
+              <p class="problema">{{ pedido.problema.mensaje }}</p>
             }
             <div class="acciones">
               @if (pedido.sincronizacion === 'CONFLICTO') {
                 <button
                   type="button"
-                  class="boton boton-secundario"
+                  class="boton"
                   [attr.aria-label]="'Corregir el pedido de ' + pedido.cliente.nombre"
                   (click)="corregir(pedido)"
                 >
+                  <span class="icono icono-corregir" aria-hidden="true"></span>
                   Corregir
                 </button>
               }
               <button
                 type="button"
-                class="boton boton-secundario"
+                class="boton boton-discreto"
                 [attr.aria-label]="'Descartar el pedido de ' + pedido.cliente.nombre"
                 (click)="descartar(pedido)"
               >
+                <span class="icono icono-quitar" aria-hidden="true"></span>
                 Descartar
               </button>
             </div>
@@ -45,11 +77,5 @@
         </li>
       }
     </ul>
-    @if (cola.pendientes().length > 0) {
-      <p>
-        Se envían solos al recuperar la conexión, sin duplicarse. Aún no tienen el stock confirmado.
-      </p>
-      <button type="button" class="boton" (click)="cola.sincronizar()">Enviar ahora</button>
-    }
   </section>
 }
